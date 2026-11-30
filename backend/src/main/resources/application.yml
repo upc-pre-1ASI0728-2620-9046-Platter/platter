@@ -62,8 +62,8 @@ platter:
       secret-key: ${S3_SECRET_KEY:}
   ai:
     api-key: ${GEMINI_API_KEY:}
-    model: ${GEMINI_MODEL:gemini-2.5-flash}
-    timeout: 5000ms
+    model: ${GEMINI_MODEL:gemini-3.5-flash}
+    timeout: 15000ms
     low-confidence-threshold: 0.5
   demo:
     enabled: ${DEMO_DATA:true}

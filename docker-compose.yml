@@ -37,7 +37,7 @@ services:
       PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:-http://localhost:8081}
       JWT_SECRET: ${JWT_SECRET:-change-me-please-this-is-a-dev-only-secret-32b}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash}
     volumes:
       - storage-data:/data/storage
     ports:

@@ -34,9 +34,9 @@ public record PlatterProperties(
 
     public record Ai(
             String apiKey,
-            @DefaultValue("gemini-2.5-flash") String model,
+            @DefaultValue("gemini-3.5-flash") String model,
             @DefaultValue("https://generativelanguage.googleapis.com/v1beta") String endpoint,
-            @DefaultValue("5000ms") Duration timeout,
+            @DefaultValue("15000ms") Duration timeout,
             @DefaultValue("0.5") double lowConfidenceThreshold) {
 
         public boolean configured() {

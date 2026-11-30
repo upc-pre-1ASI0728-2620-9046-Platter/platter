@@ -59,6 +59,8 @@ class GeminiApiClientAdapter {
         return config.configured();
     }
 
+    private static final String FALLBACK_MODEL = "gemini-3.1-flash-lite";
+
     GastronomicInference generate(byte[] image, String mimeType) {
         Map<String, Object> body = Map.of(
                 "contents", List.of(Map.of("parts", List.of(
@@ -70,8 +72,19 @@ class GeminiApiClientAdapter {
                         "responseMimeType", "application/json",
                         "responseSchema", responseSchema()));
 
+        try {
+            return callModel(config.model(), body);
+        } catch (RuntimeException primaryError) {
+            if (!FALLBACK_MODEL.equals(config.model())) {
+                return callModel(FALLBACK_MODEL, body);
+            }
+            throw primaryError;
+        }
+    }
+
+    private GastronomicInference callModel(String modelName, Map<String, Object> body) {
         JsonNode response = http.post()
-                .uri("/models/{model}:generateContent", config.model())
+                .uri("/models/{model}:generateContent", modelName)
                 .header("x-goog-api-key", config.apiKey())
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(body)
@@ -81,8 +94,15 @@ class GeminiApiClientAdapter {
     }
 
     GastronomicInference translate(JsonNode response) {
-        JsonNode text = response == null ? null
-                : response.path("candidates").path(0).path("content").path("parts").path(0).path("text");
+        JsonNode parts = response == null ? null : response.path("candidates").path(0).path("content").path("parts");
+        JsonNode text = null;
+        if (parts != null && parts.isArray()) {
+            for (JsonNode p : parts) {
+                if (!p.path("thought").asBoolean(false) && p.path("text").isString()) {
+                    text = p.path("text");
+                }
+            }
+        }
         if (text == null || !text.isString()) {
             throw new InferenceUnavailableException("Respuesta de Gemini sin contenido");
         }
