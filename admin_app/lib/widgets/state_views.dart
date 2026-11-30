@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_strings.dart';
+
 class LoadingView extends StatelessWidget {
   const LoadingView({super.key, this.message});
 
@@ -45,7 +47,7 @@ class ErrorView extends StatelessWidget {
               FilledButton.tonalIcon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Reintentar'),
+                label: Text(AppStrings.of(context).retry),
               ),
             ],
           ],
@@ -112,22 +114,23 @@ Future<bool> confirmDialog(
   BuildContext context, {
   required String title,
   required String message,
-  String confirmLabel = 'Aceptar',
+  String? confirmLabel,
   bool destructive = false,
 }) async {
+  final s = AppStrings.of(context);
   final result = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(title),
       content: Text(message),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(s.cancel)),
         FilledButton(
           style: destructive
               ? FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error)
               : null,
           onPressed: () => Navigator.pop(context, true),
-          child: Text(confirmLabel),
+          child: Text(confirmLabel ?? s.confirm),
         ),
       ],
     ),
@@ -149,7 +152,7 @@ class ErrorBanner extends StatelessWidget {
       margin: EdgeInsets.zero,
       child: ListTile(
         title: Text(message, style: TextStyle(color: scheme.onErrorContainer)),
-        trailing: onRetry == null ? null : TextButton(onPressed: onRetry, child: const Text('Reintentar')),
+        trailing: onRetry == null ? null : TextButton(onPressed: onRetry, child: Text(AppStrings.of(context).retry)),
       ),
     );
   }

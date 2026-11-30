@@ -10,6 +10,14 @@ class AppConfig {
     defaultValue: 'http://localhost:8080/api/v1',
   );
 
+  static const String legalBaseUrl = String.fromEnvironment(
+    'LEGAL_BASE_URL',
+    defaultValue: 'https://platter.pe',
+  );
+
+  static Uri get termsUri => Uri.parse('$legalBaseUrl/terminos.html');
+  static Uri get privacyUri => Uri.parse('$legalBaseUrl/privacidad.html');
+
   /// Tamaño máximo de foto aceptado por el backend (10 MB).
   static const int maxPhotoBytes = 10 * 1024 * 1024;
 }

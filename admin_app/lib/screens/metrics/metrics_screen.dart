@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../../api/error_messages.dart';
+import '../../l10n/app_strings.dart';
 import '../../models/analytics.dart';
 import '../../models/dish.dart';
 import '../../state/session.dart';
 import '../../theme/platter_theme.dart';
+import '../../utils/csv_downloader.dart';
 import '../../utils/format.dart';
 import '../../widgets/brand.dart';
 import '../../widgets/dish_widgets.dart';
 import '../../widgets/state_views.dart';
 
-/// Métricas de uso de la carta (US19).
+/// Métricas de uso de la carta (US19 + T19.3 Export CSV).
 class MetricsScreen extends StatefulWidget {
   const MetricsScreen({super.key});
 
@@ -24,6 +26,7 @@ class _MetricsScreenState extends State<MetricsScreen> {
   Map<String, Dish> _dishes = const {};
   String? _error;
   bool _loading = false;
+  bool _exporting = false;
 
   @override
   void initState() {
@@ -46,9 +49,26 @@ class _MetricsScreenState extends State<MetricsScreen> {
         if (mounted) setState(() => _dishes = {for (final d in list) d.id: d});
       }
     } catch (e) {
-      if (mounted) setState(() => _error = friendlyError(e));
+      if (mounted) setState(() => _error = friendlyErrorLocalized(context, e));
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _exportCsv() async {
+    if (_exporting) return;
+    setState(() => _exporting = true);
+    final api = SessionScope.read(context).api;
+    try {
+      final csv = await api.exportAnalyticsCsv(days: _days);
+      final downloaded = await saveCsvFile('platter-analytics-${_days}d.csv', csv);
+      if (!mounted) return;
+      final t = AppStrings.of(context);
+      showSnack(context, downloaded ? t.csvDownloaded : t.csvCopied);
+    } catch (e) {
+      if (mounted) showSnack(context, friendlyErrorLocalized(context, e), error: true);
+    } finally {
+      if (mounted) setState(() => _exporting = false);
     }
   }
 
@@ -58,6 +78,7 @@ class _MetricsScreenState extends State<MetricsScreen> {
   }
 
   Widget _buildBody() {
+    final t = AppStrings.of(context);
     final s = _summary;
     if (_error != null && s == null) return ErrorView(message: _error!, onRetry: _load);
     if (s == null) return const LoadingView();
@@ -68,11 +89,11 @@ class _MetricsScreenState extends State<MetricsScreen> {
           final wide = c.maxWidth >= 980;
           final pad = c.maxWidth >= 600 ? 20.0 : 16.0;
           return ListView(
-            padding: EdgeInsets.fromLTRB(0, 0, 0, 32),
+            padding: const EdgeInsets.fromLTRB(0, 0, 0, 32),
             children: [
               PageHeader(
-                title: 'Métricas',
-                subtitle: 'Cómo usan tus clientes la carta. Datos anónimos, sin registro.',
+                title: t.tabMetrics,
+                subtitle: t.metricsSubtitle,
                 actions: [
                   if (_loading)
                     const Padding(
@@ -83,20 +104,36 @@ class _MetricsScreenState extends State<MetricsScreen> {
               ),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: pad, vertical: 8),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: SegmentedButton<int>(
-                    showSelectedIcon: false,
-                    segments: const [
-                      ButtonSegment(value: 7, label: Text('7 días')),
-                      ButtonSegment(value: 30, label: Text('30 días')),
-                    ],
-                    selected: {_days},
-                    onSelectionChanged: (sel) {
-                      setState(() => _days = sel.first);
-                      _load();
-                    },
-                  ),
+                child: Wrap(
+                  spacing: 12,
+                  runSpacing: 10,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  alignment: WrapAlignment.spaceBetween,
+                  children: [
+                    SegmentedButton<int>(
+                      showSelectedIcon: false,
+                      segments: [
+                        ButtonSegment(value: 7, label: Text(t.days7)),
+                        ButtonSegment(value: 30, label: Text(t.days30)),
+                      ],
+                      selected: {_days},
+                      onSelectionChanged: (sel) {
+                        setState(() => _days = sel.first);
+                        _load();
+                      },
+                    ),
+                    OutlinedButton.icon(
+                      key: const Key('metrics-export-csv'),
+                      onPressed: _exporting ? null : _exportCsv,
+                      icon: _exporting
+                          ? const SizedBox.square(
+                              dimension: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.download_rounded),
+                      label: Text(_exporting ? t.exportingCsv : t.exportCsv),
+                    ),
+                  ],
                 ),
               ),
               Padding(
@@ -108,32 +145,32 @@ class _MetricsScreenState extends State<MetricsScreen> {
                       children: [
                         KpiTile(
                           icon: Icons.qr_code_scanner_rounded,
-                          label: 'QR escaneados',
+                          label: t.qrScanned,
                           value: '${s.qrScans}',
-                          caption: 'Visitas a la carta',
+                          caption: t.menuVisits,
                           tone: PlatterColors.terracotta,
                         ),
                         KpiTile(
                           icon: Icons.visibility_outlined,
-                          label: 'Vistas de plato',
+                          label: t.dishViewsLabel,
                           value: '${s.dishViews}',
                           caption: s.qrScans == 0
-                              ? 'Fichas abiertas'
-                              : '${(s.dishViews / s.qrScans).toStringAsFixed(1)} por visita',
+                              ? t.cardsOpened
+                              : t.perVisit((s.dishViews / s.qrScans).toStringAsFixed(1)),
                           tone: const Color(0xFF2F6FB0),
                         ),
                         KpiTile(
                           icon: Icons.view_in_ar_rounded,
-                          label: 'Lanzamientos AR',
+                          label: t.arLaunches,
                           value: '${s.arLaunches}',
-                          caption: 'Platos vistos en la mesa',
+                          caption: t.dishesOnTable,
                           tone: PlatterColors.huacatayLight,
                         ),
                         KpiTile(
                           icon: Icons.timer_outlined,
-                          label: 'Tiempo en AR',
+                          label: t.timeInAr,
                           value: formatSeconds(s.avgArSeconds),
-                          caption: 'Promedio por sesión',
+                          caption: t.avgPerSession,
                           tone: const Color(0xFFC98A10),
                         ),
                       ],
@@ -143,20 +180,20 @@ class _MetricsScreenState extends State<MetricsScreen> {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(flex: 3, child: _dishesCard(s)),
+                          Expanded(flex: 3, child: _dishesCard(s, t)),
                           const SizedBox(width: 16),
                           Expanded(
                             flex: 2,
-                            child: Column(children: [_arCard(s), const SizedBox(height: 16), _tablesCard(s)]),
+                            child: Column(children: [_arCard(s, t), const SizedBox(height: 16), _tablesCard(s, t)]),
                           ),
                         ],
                       )
                     else ...[
-                      _arCard(s),
+                      _arCard(s, t),
                       const SizedBox(height: 16),
-                      _dishesCard(s),
+                      _dishesCard(s, t),
                       const SizedBox(height: 16),
-                      _tablesCard(s),
+                      _tablesCard(s, t),
                     ],
                   ],
                 ),
@@ -168,7 +205,7 @@ class _MetricsScreenState extends State<MetricsScreen> {
     );
   }
 
-  Widget _arCard(AnalyticsSummary s) {
+  Widget _arCard(AnalyticsSummary s, AppStrings t) {
     final theme = Theme.of(context);
     final rate = s.dishViews == 0 ? 0.0 : s.arLaunches / s.dishViews;
     return Card(
@@ -186,7 +223,7 @@ class _MetricsScreenState extends State<MetricsScreen> {
                     '${(rate * 100).round()}%',
                     style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
                   ),
-                  Text('en AR', style: theme.textTheme.labelSmall),
+                  Text(t.inAr, style: theme.textTheme.labelSmall),
                 ],
               ),
             ),
@@ -195,12 +232,10 @@ class _MetricsScreenState extends State<MetricsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Tasa de Realidad Aumentada', style: theme.textTheme.titleLarge?.copyWith(fontSize: 19)),
+                  Text(t.arRateTitle, style: theme.textTheme.titleLarge?.copyWith(fontSize: 19)),
                   const SizedBox(height: 6),
                   Text(
-                    s.dishViews == 0
-                        ? 'Aún no hay vistas de platos en este periodo.'
-                        : 'De cada 10 clientes que abren un plato, ${(rate * 10).round()} lo ven sobre su mesa.',
+                    s.dishViews == 0 ? t.noDishViewsPeriod : t.arRateDetail((rate * 10).round()),
                     style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ],
@@ -212,7 +247,7 @@ class _MetricsScreenState extends State<MetricsScreen> {
     );
   }
 
-  Widget _dishesCard(AnalyticsSummary s) {
+  Widget _dishesCard(AnalyticsSummary s, AppStrings t) {
     final theme = Theme.of(context);
     final max = s.topDishes.fold<int>(1, (m, d) => d.views > m ? d.views : m);
     return Card(
@@ -221,9 +256,9 @@ class _MetricsScreenState extends State<MetricsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionTitle('Platos más vistos'),
+            SectionTitle(t.mostViewedDishes),
             if (s.topDishes.isEmpty)
-              const _EmptyRanking(text: 'Aún no hay vistas de platos en este periodo.')
+              _EmptyRanking(text: t.noDishViewsPeriod)
             else
               for (final (i, d) in s.topDishes.indexed)
                 Padding(
@@ -275,20 +310,20 @@ class _MetricsScreenState extends State<MetricsScreen> {
     );
   }
 
-  Widget _tablesCard(AnalyticsSummary s) {
+  Widget _tablesCard(AnalyticsSummary s, AppStrings t) {
     final theme = Theme.of(context);
-    final max = s.topTables.fold<int>(1, (m, t) => t.scans > m ? t.scans : m);
+    final max = s.topTables.fold<int>(1, (m, x) => x.scans > m ? x.scans : m);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionTitle('Mesas con más escaneos'),
+            SectionTitle(t.topTables),
             if (s.topTables.isEmpty)
-              const _EmptyRanking(text: 'Aún no hay escaneos de QR en este periodo.')
+              _EmptyRanking(text: t.noQrScansPeriod)
             else
-              for (final t in s.topTables)
+              for (final tbl in s.topTables)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 7),
                   child: Row(
@@ -309,16 +344,16 @@ class _MetricsScreenState extends State<MetricsScreen> {
                           children: [
                             Row(
                               children: [
-                                Expanded(child: Text(t.label, style: theme.textTheme.bodyLarge)),
+                                Expanded(child: Text(tbl.label, style: theme.textTheme.bodyLarge)),
                                 Text(
-                                  '${t.scans}',
+                                  '${tbl.scans}',
                                   style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 6),
                             GradientBar(
-                              fraction: t.scans / max,
+                              fraction: tbl.scans / max,
                               height: 6,
                               colors: const [PlatterColors.huacatayLight, PlatterColors.huacatay],
                             ),

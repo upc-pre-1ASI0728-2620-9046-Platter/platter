@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_strings.dart';
 import '../state/session.dart';
 import '../theme/platter_theme.dart';
 import '../widgets/brand.dart';
+import '../widgets/language_switcher.dart';
 import '../widgets/state_views.dart';
 import 'account/account_screen.dart';
 import 'dashboard/dashboard_screen.dart';
@@ -12,16 +14,23 @@ import 'tables/tables_screen.dart';
 
 /// Secciones del panel.
 enum HomeTab {
-  inicio('Inicio', Icons.space_dashboard_outlined, Icons.space_dashboard_rounded),
-  carta('Carta', Icons.restaurant_menu_outlined, Icons.restaurant_menu_rounded),
-  mesas('Mesas', Icons.qr_code_2_outlined, Icons.qr_code_2_rounded),
-  metricas('Métricas', Icons.insights_outlined, Icons.insights_rounded),
-  cuenta('Cuenta', Icons.storefront_outlined, Icons.storefront_rounded);
+  inicio(Icons.space_dashboard_outlined, Icons.space_dashboard_rounded),
+  carta(Icons.restaurant_menu_outlined, Icons.restaurant_menu_rounded),
+  mesas(Icons.qr_code_2_outlined, Icons.qr_code_2_rounded),
+  metricas(Icons.insights_outlined, Icons.insights_rounded),
+  cuenta(Icons.storefront_outlined, Icons.storefront_rounded);
 
-  const HomeTab(this.label, this.icon, this.selectedIcon);
-  final String label;
+  const HomeTab(this.icon, this.selectedIcon);
   final IconData icon;
   final IconData selectedIcon;
+
+  String labelOf(AppStrings s) => switch (this) {
+    HomeTab.inicio => s.tabHome,
+    HomeTab.carta => s.tabMenu,
+    HomeTab.mesas => s.tabTables,
+    HomeTab.metricas => s.tabMetrics,
+    HomeTab.cuenta => s.tabAccount,
+  };
 }
 
 /// Permite que una pantalla cambie de sección (p. ej. accesos rápidos del Inicio).
@@ -65,6 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final pages = IndexedStack(
       index: _tab.index,
       children: [for (final t in HomeTab.values) _visited.contains(t) ? _page(t) : const SizedBox.shrink()],
@@ -94,7 +104,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onDestinationSelected: (i) => _goTo(HomeTab.values[i]),
                 destinations: [
                   for (final t in HomeTab.values)
-                    NavigationDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selectedIcon), label: t.label),
+                    NavigationDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selectedIcon), label: t.labelOf(s)),
                 ],
               ),
             ),
@@ -112,11 +122,12 @@ class _Sidebar extends StatelessWidget {
   final ValueChanged<HomeTab> onSelect;
 
   Future<void> _logout(BuildContext context) async {
+    final s = AppStrings.of(context);
     final ok = await confirmDialog(
       context,
-      title: 'Cerrar sesión',
-      message: '¿Quieres cerrar tu sesión en este dispositivo?',
-      confirmLabel: 'Cerrar sesión',
+      title: s.signOut,
+      message: s.signOutConfirm,
+      confirmLabel: s.signOut,
     );
     if (ok && context.mounted) await SessionScope.read(context).logout();
   }
@@ -124,6 +135,7 @@ class _Sidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final session = SessionScope.of(context);
+    final s = AppStrings.of(context);
     final theme = Theme.of(context);
     final restaurant = session.restaurant;
     const cream = PlatterColors.cream;
@@ -139,9 +151,9 @@ class _Sidebar extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8),
-                    child: PlatterLogo(size: 46, onDark: true, subtitle: 'PANEL DEL RESTAURANTE'),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: PlatterLogo(size: 46, onDark: true, subtitle: s.sidebarSubtitle),
                   ),
                   const SizedBox(height: 28),
                   if (restaurant != null)
@@ -186,7 +198,7 @@ class _Sidebar extends StatelessWidget {
                                 ),
                                 if (restaurant.plan != null)
                                   Text(
-                                    'Plan ${restaurant.plan!.name}',
+                                    s.planPrefix(restaurant.plan!.name),
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: PlatterColors.aji,
                                       fontWeight: FontWeight.w600,
@@ -201,6 +213,22 @@ class _Sidebar extends StatelessWidget {
                   const SizedBox(height: 24),
                   for (final t in HomeTab.values) _SideItem(tab: t, selected: t == selected, onTap: () => onSelect(t)),
                   const Spacer(),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    child: Row(
+                      children: [
+                        Icon(Icons.language_rounded, size: 18, color: cream.withValues(alpha: 0.72)),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            s.language,
+                            style: theme.textTheme.bodySmall?.copyWith(color: cream.withValues(alpha: 0.72)),
+                          ),
+                        ),
+                        const LanguageSwitcher(onDark: true),
+                      ],
+                    ),
+                  ),
                   if (session.user != null)
                     Container(
                       padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
@@ -234,7 +262,7 @@ class _Sidebar extends StatelessWidget {
                             ),
                           ),
                           IconButton(
-                            tooltip: 'Cerrar sesión',
+                            tooltip: s.signOut,
                             onPressed: () => _logout(context),
                             icon: Icon(Icons.logout_rounded, color: cream.withValues(alpha: 0.8), size: 20),
                           ),
@@ -260,6 +288,7 @@ class _SideItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     const cream = PlatterColors.cream;
     final style = Theme.of(context).textTheme.bodyLarge?.copyWith(
       color: selected ? cream : cream.withValues(alpha: 0.72),
@@ -293,7 +322,7 @@ class _SideItem extends StatelessWidget {
                   size: 22,
                 ),
                 const SizedBox(width: 14),
-                Text(tab.label, style: style),
+                Text(tab.labelOf(s), style: style),
               ],
             ),
           ),

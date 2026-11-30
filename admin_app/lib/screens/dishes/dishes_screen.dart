@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../api/error_messages.dart';
+import '../../l10n/app_strings.dart';
 import '../../models/dish.dart';
 import '../../state/session.dart';
 import '../../theme/platter_theme.dart';
@@ -42,7 +43,7 @@ class _DishesScreenState extends State<DishesScreen> {
         if (_category != null && !dishes.any((d) => d.category == _category)) _category = null;
       });
     } catch (e) {
-      if (mounted) setState(() => _error = friendlyError(e));
+      if (mounted) setState(() => _error = friendlyErrorLocalized(context, e));
     }
   }
 
@@ -56,12 +57,12 @@ class _DishesScreenState extends State<DishesScreen> {
       final updated = await session.api.setDishAvailability(dish.id, available);
       if (mounted) setState(() => _replace(updated));
       if (mounted) {
-        showSnack(context, available ? '${dish.name} está disponible' : '${dish.name}: agotado por hoy');
+        showSnack(context, AppStrings.of(context).dishAvailableSnack(dish.name, available));
       }
     } catch (e) {
       if (!mounted) return;
       setState(() => _replace(dish));
-      showSnack(context, friendlyError(e), error: true);
+      showSnack(context, friendlyErrorLocalized(context, e), error: true);
     } finally {
       if (mounted) setState(() => _pending.remove(dish.id));
     }
@@ -92,10 +93,11 @@ class _DishesScreenState extends State<DishesScreen> {
     }
   }
 
-  String _catOf(Dish d) => d.category.isEmpty ? 'Sin categoría' : d.category;
+  String _catOf(Dish d, AppStrings s) => d.category.isEmpty ? s.noCategory : d.category;
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final dishes = _dishes;
     return Scaffold(
       floatingActionButton: dishes == null || dishes.isEmpty
@@ -103,23 +105,23 @@ class _DishesScreenState extends State<DishesScreen> {
           : FloatingActionButton.extended(
               onPressed: _openNew,
               icon: const Icon(Icons.add_a_photo_outlined),
-              label: const Text('Nuevo plato'),
+              label: Text(s.newDish),
             ),
-      body: SafeArea(bottom: false, child: _buildBody()),
+      body: SafeArea(bottom: false, child: _buildBody(s)),
     );
   }
 
-  Widget _buildBody() {
+  Widget _buildBody(AppStrings s) {
     if (_error != null && _dishes == null) return ErrorView(message: _error!, onRetry: _load);
     final dishes = _dishes;
     if (dishes == null) return const LoadingView();
     final published = dishes.where((d) => d.status == DishStatus.published).length;
     final header = PageHeader(
-      title: 'Carta',
+      title: s.tabMenu,
       subtitle: dishes.isEmpty
-          ? 'Aún no tienes platos'
-          : '${dishes.length} platos · $published publicados · ${dishes.where((d) => !d.available).length} agotados hoy',
-      actions: [IconButton(tooltip: 'Actualizar', onPressed: _load, icon: const Icon(Icons.refresh_rounded))],
+          ? s.noDishesYet
+          : s.menuSubtitle(dishes.length, published, dishes.where((d) => !d.available).length),
+      actions: [IconButton(tooltip: s.refresh, onPressed: _load, icon: const Icon(Icons.refresh_rounded))],
     );
     if (dishes.isEmpty) {
       return Column(
@@ -128,12 +130,12 @@ class _DishesScreenState extends State<DishesScreen> {
           Expanded(
             child: EmptyView(
               icon: Icons.restaurant_menu_rounded,
-              title: 'Tu carta está vacía',
-              message: 'Toma una foto de tu primer plato y la IA te ayudará a completar la ficha.',
+              title: s.emptyMenuTitle,
+              message: s.emptyMenuMessage,
               action: FilledButton.icon(
                 onPressed: _openNew,
                 icon: const Icon(Icons.add_a_photo_outlined),
-                label: const Text('Nuevo plato'),
+                label: Text(s.newDish),
               ),
             ),
           ),
@@ -143,11 +145,12 @@ class _DishesScreenState extends State<DishesScreen> {
 
     final categories = <String>[];
     for (final d in dishes) {
-      if (!categories.contains(_catOf(d))) categories.add(_catOf(d));
+      final cat = _catOf(d, s);
+      if (!categories.contains(cat)) categories.add(cat);
     }
     final q = _query.trim().toLowerCase();
     final visible = dishes
-        .where((d) => _category == null || _catOf(d) == _category)
+        .where((d) => _category == null || _catOf(d, s) == _category)
         .where((d) => q.isEmpty || d.name.toLowerCase().contains(q) || d.category.toLowerCase().contains(q))
         .toList();
 
@@ -161,9 +164,9 @@ class _DishesScreenState extends State<DishesScreen> {
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
               child: TextField(
                 onChanged: (v) => setState(() => _query = v),
-                decoration: const InputDecoration(
-                  hintText: 'Buscar plato o categoría',
-                  prefixIcon: Icon(Icons.search_rounded),
+                decoration: InputDecoration(
+                  hintText: s.searchDishesHint,
+                  prefixIcon: const Icon(Icons.search_rounded),
                   isDense: true,
                 ),
               ),
@@ -177,7 +180,7 @@ class _DishesScreenState extends State<DishesScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 children: [
                   _CategoryChip(
-                    label: 'Todas',
+                    label: s.allCategories,
                     count: dishes.length,
                     selected: _category == null,
                     onTap: () => setState(() => _category = null),
@@ -185,7 +188,7 @@ class _DishesScreenState extends State<DishesScreen> {
                   for (final c in categories)
                     _CategoryChip(
                       label: c,
-                      count: dishes.where((d) => _catOf(d) == c).length,
+                      count: dishes.where((d) => _catOf(d, s) == c).length,
                       selected: _category == c,
                       onTap: () => setState(() => _category = c),
                     ),
@@ -194,9 +197,9 @@ class _DishesScreenState extends State<DishesScreen> {
             ),
           ),
           if (visible.isEmpty)
-            const SliverFillRemaining(
+            SliverFillRemaining(
               hasScrollBody: false,
-              child: EmptyView(icon: Icons.search_off_rounded, title: 'No hay platos que coincidan'),
+              child: EmptyView(icon: Icons.search_off_rounded, title: s.noMatchingDishes),
             )
           else
             SliverPadding(
@@ -204,7 +207,6 @@ class _DishesScreenState extends State<DishesScreen> {
               sliver: SliverLayoutBuilder(
                 builder: (context, constraints) => SliverGrid(
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    // Tarjetas de al menos ~260 px: una columna en celulares, varias en tablet y web.
                     crossAxisCount: (constraints.crossAxisExtent / 260).floor().clamp(1, 6),
                     mainAxisExtent: 318,
                     crossAxisSpacing: 16,
@@ -262,6 +264,7 @@ class _DishCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final published = dish.status == DishStatus.published;
@@ -291,7 +294,7 @@ class _DishCard extends StatelessWidget {
                     left: 12,
                     top: 12,
                     child: Pill(
-                      label: published ? 'Publicado' : 'Borrador',
+                      label: published ? s.statusPublished : s.statusDraft,
                       icon: published ? Icons.check_circle_rounded : Icons.edit_note_rounded,
                       background: published ? PlatterColors.huacatay : const Color(0xFFFCE8BF),
                       foreground: published ? Colors.white : const Color(0xFF5A3D00),
@@ -302,7 +305,7 @@ class _DishCard extends StatelessWidget {
                       right: 12,
                       top: 12,
                       child: Tooltip(
-                        message: 'Con modelo 3D',
+                        message: s.with3dModel,
                         child: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
@@ -317,7 +320,7 @@ class _DishCard extends StatelessWidget {
                     Positioned(
                       left: 12,
                       bottom: 12,
-                      child: Pill(label: 'Agotado por hoy', background: scheme.error, foreground: scheme.onError),
+                      child: Pill(label: s.soldOutBadge, background: scheme.error, foreground: scheme.onError),
                     ),
                 ],
               ),
@@ -329,7 +332,7 @@ class _DishCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      dish.category.isEmpty ? 'Sin categoría' : dish.category.toUpperCase(),
+                      dish.category.isEmpty ? s.noCategory : dish.category.toUpperCase(),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: PlatterColors.terracotta,
                         fontWeight: FontWeight.w700,
@@ -352,7 +355,7 @@ class _DishCard extends StatelessWidget {
                         ),
                         const Spacer(),
                         Text(
-                          dish.available ? 'Disponible' : 'Agotado',
+                          dish.available ? s.available : s.soldOut,
                           style: theme.textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
                         ),
                         Transform.scale(

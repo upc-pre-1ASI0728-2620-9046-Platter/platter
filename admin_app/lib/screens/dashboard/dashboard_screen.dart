@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../api/error_messages.dart';
+import '../../l10n/app_strings.dart';
 import '../../models/models.dart';
 import '../../state/session.dart';
 import '../../theme/platter_theme.dart';
@@ -49,7 +50,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       });
       session.refreshRestaurant();
     } catch (e) {
-      if (mounted) setState(() => _error = friendlyError(e));
+      if (mounted) setState(() => _error = friendlyErrorLocalized(context, e));
     }
   }
 
@@ -68,13 +69,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return null;
   }
 
-  String _greeting() {
-    final h = DateTime.now().hour;
-    if (h < 12) return 'Buenos días';
-    if (h < 19) return 'Buenas tardes';
-    return 'Buenas noches';
-  }
-
   @override
   Widget build(BuildContext context) {
     if (_error != null && _dishes == null) {
@@ -84,6 +78,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
     if (_dishes == null) return const Scaffold(body: LoadingView());
     final session = SessionScope.of(context);
+    final s = AppStrings.of(context);
     final theme = Theme.of(context);
     final firstName = (session.user?.name ?? '').split(' ').first;
     final date = MaterialLocalizations.of(context).formatFullDate(DateTime.now());
@@ -95,24 +90,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
           builder: (context, c) {
             final wide = c.maxWidth >= 1000;
             final pad = c.maxWidth >= 600 ? 28.0 : 16.0;
-            final left = <Widget>[_topDishes(), const SizedBox(height: 18), _quickActions()];
-            final right = <Widget>[_menuHealth(), const SizedBox(height: 18), _tablesCard()];
+            final left = <Widget>[_topDishes(s), const SizedBox(height: 18), _quickActions(s)];
+            final right = <Widget>[_menuHealth(s), const SizedBox(height: 18), _tablesCard(s)];
             return ListView(
               padding: EdgeInsets.fromLTRB(pad, pad, pad, 32),
               children: [
                 Text(
-                  date[0].toUpperCase() + date.substring(1),
+                  date.isEmpty ? '' : date[0].toUpperCase() + date.substring(1),
                   style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${_greeting()}${firstName.isNotEmpty ? ', $firstName' : ''}',
+                  '${s.greeting(DateTime.now().hour)}${firstName.isNotEmpty ? ', $firstName' : ''}',
                   style: theme.textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 20),
-                _hero(session.restaurant),
+                _hero(session.restaurant, s),
                 const SizedBox(height: 20),
-                _kpis(),
+                _kpis(s),
                 const SizedBox(height: 20),
                 if (wide)
                   Row(
@@ -136,7 +131,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _hero(Restaurant? r) {
+  Widget _hero(Restaurant? r, AppStrings s) {
     final theme = Theme.of(context);
     final published = _dishes!.where((d) => d.status == DishStatus.published).length;
     final url = _menuUrl;
@@ -161,22 +156,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Pill(
-                  label: 'CARTA EN VIVO',
+                Pill(
+                  label: s.liveMenuPill,
                   icon: Icons.circle,
-                  background: Color(0x33FFFFFF),
+                  background: const Color(0x33FFFFFF),
                   foreground: Colors.white,
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  r?.name ?? 'Tu restaurante',
+                  r?.name ?? s.yourRestaurant,
                   style: theme.textTheme.headlineMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   published == 0
-                      ? 'Publica tu primer plato para que tus clientes lo vean en su mesa.'
-                      : '$published plato${published == 1 ? '' : 's'} visibles en Realidad Aumentada'
+                      ? s.publishFirstDish
+                      : '${s.publishedDishesCount(published)}'
                             '${r?.address?.isNotEmpty == true ? ' · ${r!.address}' : ''}',
                   style: theme.textTheme.bodyLarge?.copyWith(color: Colors.white.withValues(alpha: 0.88)),
                 ),
@@ -192,7 +187,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                       onPressed: url == null ? null : () => openExternal(context, Uri.parse(url)),
                       icon: const Icon(Icons.view_in_ar_rounded),
-                      label: const Text('Ver mi carta'),
+                      label: Text(s.viewMyMenu),
                     ),
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
@@ -201,7 +196,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                       onPressed: _newDish,
                       icon: const Icon(Icons.add_a_photo_outlined),
-                      label: const Text('Nuevo plato'),
+                      label: Text(s.newDish),
                     ),
                   ],
                 ),
@@ -213,44 +208,44 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _kpis() {
+  Widget _kpis(AppStrings t) {
     final s = _summary!;
     final rate = s.dishViews == 0 ? 0 : (s.arLaunches * 100 / s.dishViews).round();
     return KpiGrid(
       children: [
         KpiTile(
           icon: Icons.qr_code_scanner_rounded,
-          label: 'Escaneos de QR',
+          label: t.qrScans,
           value: '${s.qrScans}',
-          caption: 'Últimos 7 días',
+          caption: t.last7Days,
           tone: PlatterColors.terracotta,
         ),
         KpiTile(
           icon: Icons.visibility_outlined,
-          label: 'Platos vistos',
+          label: t.dishViews,
           value: '${s.dishViews}',
-          caption: 'Fichas abiertas',
+          caption: t.cardsOpened,
           tone: const Color(0xFF2F6FB0),
         ),
         KpiTile(
           icon: Icons.view_in_ar_rounded,
-          label: 'Vistas en AR',
+          label: t.arViews,
           value: '${s.arLaunches}',
-          caption: 'Platos sobre la mesa',
+          caption: t.dishesOnTable,
           tone: PlatterColors.huacatayLight,
         ),
         KpiTile(
           icon: Icons.bolt_rounded,
-          label: 'Tasa de AR',
+          label: t.arRate,
           value: '$rate%',
-          caption: 'De cada 100 vistas',
+          caption: t.per100Views,
           tone: const Color(0xFFC98A10),
         ),
       ],
     );
   }
 
-  Widget _topDishes() {
+  Widget _topDishes(AppStrings s) {
     final theme = Theme.of(context);
     final byId = {for (final d in _dishes!) d.id: d};
     final top = _summary!.topDishes.where((t) => byId.containsKey(t.dishId)).take(5).toList();
@@ -262,12 +257,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SectionTitle(
-              'Platos estrella',
-              trailing: TextButton(onPressed: () => _go(HomeTab.metricas), child: const Text('Ver métricas')),
+              s.topDishes,
+              trailing: TextButton(onPressed: () => _go(HomeTab.metricas), child: Text(s.viewMetrics)),
             ),
             if (top.isEmpty)
               Text(
-                'Cuando tus clientes escaneen el QR, aquí verás los platos que más miran.',
+                s.topDishesEmpty,
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               )
             else
@@ -302,7 +297,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   ),
                                 ),
                                 Text(
-                                  '${t.views} vistas · ${t.arLaunches} AR',
+                                  s.viewsAndAr(t.views, t.arLaunches),
                                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                                 ),
                               ],
@@ -321,12 +316,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _quickActions() {
+  Widget _quickActions(AppStrings s) {
     final actions = [
-      (Icons.add_a_photo_outlined, 'Nuevo plato', 'Foto + IA', _newDish),
-      (Icons.qr_code_2_rounded, 'Mesas y QR', 'Imprime tus códigos', () => _go(HomeTab.mesas)),
-      (Icons.restaurant_menu_rounded, 'Editar carta', 'Precios y agotados', () => _go(HomeTab.carta)),
-      (Icons.workspace_premium_outlined, 'Mi plan', 'Uso y límites', () => _go(HomeTab.cuenta)),
+      (Icons.add_a_photo_outlined, s.newDish, s.photoPlusAi, _newDish),
+      (Icons.qr_code_2_rounded, s.tablesAndQr, s.printYourCodes, () => _go(HomeTab.mesas)),
+      (Icons.restaurant_menu_rounded, s.editMenu, s.pricesAndSoldOut, () => _go(HomeTab.carta)),
+      (Icons.workspace_premium_outlined, s.myPlan, s.usageAndLimits, () => _go(HomeTab.cuenta)),
     ];
     final theme = Theme.of(context);
     return Card(
@@ -335,7 +330,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionTitle('Accesos rápidos'),
+            SectionTitle(s.quickActions),
             LayoutBuilder(
               builder: (context, c) {
                 final cols = c.maxWidth >= 520 ? 4 : 2;
@@ -383,7 +378,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _menuHealth() {
+  Widget _menuHealth(AppStrings s) {
     final theme = Theme.of(context);
     final dishes = _dishes!;
     final published = dishes.where((d) => d.status == DishStatus.published).length;
@@ -412,16 +407,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SectionTitle(
-              'Tu carta',
-              trailing: TextButton(onPressed: () => _go(HomeTab.carta), child: const Text('Gestionar')),
+              s.yourMenu,
+              trailing: TextButton(onPressed: () => _go(HomeTab.carta), child: Text(s.manage)),
             ),
-            row(Icons.check_circle_rounded, PlatterColors.huacatayLight, 'Publicados', '$published'),
-            row(Icons.edit_note_rounded, const Color(0xFFC98A10), 'Borradores', '$drafts'),
-            row(Icons.do_not_disturb_on_outlined, theme.colorScheme.error, 'Agotados hoy', '$soldOut'),
+            row(Icons.check_circle_rounded, PlatterColors.huacatayLight, s.published, '$published'),
+            row(Icons.edit_note_rounded, const Color(0xFFC98A10), s.drafts, '$drafts'),
+            row(Icons.do_not_disturb_on_outlined, theme.colorScheme.error, s.soldOutToday, '$soldOut'),
             if (SessionScope.of(context).restaurant?.plan?.maxDishes case final max?) ...[
               const SizedBox(height: 12),
               Text(
-                '${dishes.length} de $max platos de tu plan',
+                s.dishesOfPlan(dishes.length, max),
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 6),
@@ -436,7 +431,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _tablesCard() {
+  Widget _tablesCard(AppStrings s) {
     final theme = Theme.of(context);
     final tables = _tables!;
     final active = tables.where((t) => t.active).length;
@@ -448,8 +443,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SectionTitle(
-              'Mesas',
-              trailing: TextButton(onPressed: () => _go(HomeTab.mesas), child: const Text('Ver QR')),
+              s.tabTables,
+              trailing: TextButton(onPressed: () => _go(HomeTab.mesas), child: Text(s.viewQr)),
             ),
             Row(
               children: [
@@ -465,20 +460,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '$active de ${tables.length} mesas activas',
+                        s.activeTablesOf(active, tables.length),
                         style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        top == null
-                            ? 'Aún no hay escaneos esta semana.'
-                            : 'La más activa: ${top.label} (${top.scans} escaneos)',
+                        top == null ? s.noScansThisWeek : s.mostActiveTable(top.label, top.scans),
                         style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       ),
                       if (_summary!.avgArSeconds > 0) ...[
                         const SizedBox(height: 6),
                         Text(
-                          'Tiempo medio en AR: ${formatSeconds(_summary!.avgArSeconds)}',
+                          s.avgArTime(formatSeconds(_summary!.avgArSeconds)),
                           style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                         ),
                       ],

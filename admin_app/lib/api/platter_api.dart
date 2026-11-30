@@ -39,8 +39,26 @@ class PlatterApi {
   Future<Restaurant> updateRestaurant({required String name, String? address}) async =>
       Restaurant.fromJson(await client.put('/restaurant', {'name': name, 'address': address}));
 
-  Future<Restaurant> changePlan(String planCode) async =>
-      Restaurant.fromJson(await client.put('/restaurant/plan', {'planCode': planCode}));
+  Future<Restaurant> changePlan(
+    String planCode, {
+    PaymentMethodInput? paymentMethod,
+  }) async =>
+      Restaurant.fromJson(await client.put('/restaurant/plan', {
+        'planCode': planCode,
+        if (paymentMethod != null) ...paymentMethod.toJson(),
+      }));
+
+  // ---- Facturación y pagos (US20) ----
+  Future<BillingInfo> billing() async =>
+      BillingInfo.fromJson(await client.get('/restaurant/billing') as Map<String, dynamic>);
+
+  Future<BillingInfo?> updatePaymentMethod(PaymentMethodInput input) async {
+    final res = await client.put('/restaurant/billing/payment-method', input.toJson());
+    if (res is Map<String, dynamic> && res.containsKey('planCode')) {
+      return BillingInfo.fromJson(res);
+    }
+    return null;
+  }
 
   // ---- Mesas ----
   Future<List<DiningTable>> tables() async =>
@@ -114,4 +132,10 @@ class PlatterApi {
   // ---- Analítica ----
   Future<AnalyticsSummary> analyticsSummary({int days = 7}) async => AnalyticsSummary.fromJson(
       await client.get('/analytics/summary', query: {'days': '$days'}));
+
+  Future<String> exportAnalyticsCsv({int? days}) async => client.getText(
+        '/analytics/export.csv',
+        query: days == null ? null : {'days': '$days'},
+        accept: 'text/csv',
+      );
 }

@@ -48,6 +48,29 @@ class ApiClient {
   Future<dynamic> get(String path, {Map<String, String>? query}) =>
       _send('GET', path, query: query);
 
+  /// Envía un GET autenticado y devuelve el cuerpo como texto plano (p. ej. CSV).
+  Future<String> getText(
+    String path, {
+    Map<String, String>? query,
+    String accept = 'text/csv, text/plain;q=0.9',
+  }) async {
+    final headers = {
+      ...authHeaders,
+      'Accept': accept,
+    };
+    final request = http.Request('GET', uri(path, query))..headers.addAll(headers);
+    final streamed = await _http.send(request).timeout(_timeout);
+    final response = await http.Response.fromStream(streamed);
+    final body = utf8.decode(response.bodyBytes, allowMalformed: true);
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return body;
+    }
+    if (response.statusCode == 401 && headers.containsKey('Authorization')) {
+      onUnauthorized?.call();
+    }
+    throw ApiException.fromResponse(response.statusCode, body);
+  }
+
   Future<dynamic> post(String path, [Object? body]) => _send('POST', path, body: body);
 
   Future<dynamic> put(String path, [Object? body]) => _send('PUT', path, body: body);
