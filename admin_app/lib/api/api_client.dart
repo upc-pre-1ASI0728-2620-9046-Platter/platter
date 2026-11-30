@@ -11,11 +11,12 @@ import 'api_exception.dart';
 /// y convierte las respuestas de error en [ApiException].
 class ApiClient {
   ApiClient({
-    required this.baseUrl,
+    required String baseUrl,
     required this.tokenProvider,
     this.onUnauthorized,
     http.Client? httpClient,
-  }) : _http = httpClient ?? http.Client();
+  }) : baseUrl = baseUrl.startsWith('/') ? Uri.base.resolve(baseUrl).toString() : baseUrl,
+       _http = httpClient ?? http.Client();
 
   final String baseUrl;
   final String? Function() tokenProvider;
