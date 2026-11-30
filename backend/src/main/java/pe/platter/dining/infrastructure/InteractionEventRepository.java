@@ -37,6 +37,9 @@ public interface InteractionEventRepository extends JpaRepository<InteractionEve
             order by count(e) desc""")
     List<TableTotal> scansByTable(UUID restaurantId, Instant since, InteractionType type);
 
+    List<InteractionEvent> findByRestaurantIdAndOccurredAtGreaterThanEqualOrderByOccurredAtAsc(
+            UUID restaurantId, Instant since);
+
     interface TypeTotal {
         InteractionType getType();
 

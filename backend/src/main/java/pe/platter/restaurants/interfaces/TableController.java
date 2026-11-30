@@ -2,6 +2,7 @@ package pe.platter.restaurants.interfaces;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -33,6 +34,7 @@ import pe.platter.restaurants.application.MenuLinks;
 import pe.platter.restaurants.application.RestaurantService;
 import pe.platter.restaurants.application.TableService;
 import pe.platter.restaurants.domain.DiningTable;
+import pe.platter.restaurants.domain.Restaurant;
 import pe.platter.restaurants.infrastructure.QrRenderer;
 import pe.platter.shared.api.PlatterException;
 import pe.platter.shared.security.CurrentOwner;
@@ -93,7 +95,7 @@ class TableController {
     }
 
     @GetMapping(value = "/qr-sheet.pdf", produces = MediaType.APPLICATION_PDF_VALUE)
-    ResponseEntity<byte[]> qrSheet(CurrentOwner owner, @RequestParam(required = false) String ids) {
+    ResponseEntity<byte[]> qrSheet(CurrentOwner owner, @RequestParam(required = false) String ids, Locale locale) {
         List<DiningTable> all = tables.list(owner.restaurantId());
         if (ids != null && !ids.isBlank()) {
             Set<String> wanted = Arrays.stream(ids.split(",")).map(String::trim).collect(Collectors.toSet());
@@ -102,9 +104,9 @@ class TableController {
         if (all.isEmpty()) {
             throw PlatterException.notFound("Mesas");
         }
-        String name = restaurants.get(owner.restaurantId()).getName();
-        byte[] pdf = qr.sheet(name, all.stream()
-                .map(t -> new QrRenderer.Card(t.getLabel(), links.menuUrl(t.getToken()))).toList());
+        Restaurant restaurant = restaurants.get(owner.restaurantId());
+        byte[] pdf = qr.sheet(restaurant.getName(), restaurant.getLogoUrl(), all.stream()
+                .map(t -> new QrRenderer.Card(t.getLabel(), links.menuUrl(t.getToken()))).toList(), locale);
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION,
                         ContentDisposition.inline().filename("platter-qr-mesas.pdf").build().toString())

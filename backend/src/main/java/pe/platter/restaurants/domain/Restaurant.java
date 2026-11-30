@@ -24,6 +24,9 @@ public class Restaurant {
 
     private String address;
 
+    @Column(name = "logo_url", length = 500)
+    private String logoUrl;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "plan_code", nullable = false)
     private Plan plan;
@@ -61,6 +64,14 @@ public class Restaurant {
 
     public String getAddress() {
         return address;
+    }
+
+    public String getLogoUrl() {
+        return logoUrl;
+    }
+
+    public void updateLogoUrl(String logoUrl) {
+        this.logoUrl = logoUrl;
     }
 
     public Plan getPlan() {

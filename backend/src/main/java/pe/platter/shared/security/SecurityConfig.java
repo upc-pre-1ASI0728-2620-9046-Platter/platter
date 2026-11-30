@@ -2,10 +2,12 @@ package pe.platter.shared.security;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Locale;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
+import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -28,6 +30,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
+import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
@@ -45,13 +48,16 @@ public class SecurityConfig {
     };
 
     @Bean
-    SecurityFilterChain api(HttpSecurity http) throws Exception {
+    SecurityFilterChain api(HttpSecurity http, MessageSource messages, LocaleResolver localeResolver) throws Exception {
         AuthenticationEntryPoint unauthorized = (request, response, ex) -> {
+            Locale locale = localeResolver.resolveLocale(request);
+            String message = messages.getMessage("error.unauthorized", null,
+                    "Your session is invalid or has expired", locale);
+            String escaped = message.replace("\\", "\\\\").replace("\"", "\\\"");
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             response.setCharacterEncoding("UTF-8");
-            response.getWriter().write(
-                    "{\"code\":\"UNAUTHORIZED\",\"message\":\"Tu sesión no es válida o expiró\"}");
+            response.getWriter().write("{\"code\":\"UNAUTHORIZED\",\"message\":\"" + escaped + "\"}");
         };
         DefaultBearerTokenResolver tokenResolver = new DefaultBearerTokenResolver();
         // Permite abrir descargas (QR/PDF) en un navegador externo: ?access_token=...

@@ -40,8 +40,16 @@ public class RestaurantService {
 
     @Transactional
     public Restaurant updateProfile(UUID restaurantId, String name, String address) {
+        return updateProfile(restaurantId, name, address, null);
+    }
+
+    @Transactional
+    public Restaurant updateProfile(UUID restaurantId, String name, String address, String logoUrl) {
         Restaurant restaurant = get(restaurantId);
         restaurant.updateProfile(name, address);
+        if (logoUrl != null) {
+            restaurant.updateLogoUrl(logoUrl.isBlank() ? null : logoUrl.trim());
+        }
         return restaurant;
     }
 

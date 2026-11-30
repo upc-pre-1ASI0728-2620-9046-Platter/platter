@@ -52,4 +52,24 @@ public class InteractionEvent {
         this.durationSeconds = durationSeconds;
         this.occurredAt = Instant.now();
     }
+
+    public InteractionType getType() {
+        return type;
+    }
+
+    public UUID getDishId() {
+        return dishId;
+    }
+
+    public UUID getTableId() {
+        return tableId;
+    }
+
+    public Integer getDurationSeconds() {
+        return durationSeconds;
+    }
+
+    public Instant getOccurredAt() {
+        return occurredAt;
+    }
 }

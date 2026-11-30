@@ -1,6 +1,7 @@
 # Platter API v1 — Contrato
 
 Base: `/api/v1`. JSON UTF-8. Fechas ISO-8601. Montos en soles (`priceSoles`, número decimal).
+Internacionalización (i18n): encabezado `Accept-Language` (`en-US` por defecto, `es-419` para español) en errores, alérgenos y plantillas QR PDF.
 Autenticación del dueño: `Authorization: Bearer <JWT HS256, 1h>`. Las rutas `/public/**`, `/auth/**`,
 `/plans`, `/allergens`, `/models`, `/assets/**`, `/media/**` son anónimas.
 Las descargas binarias autenticadas (`qr.png`, `qr-sheet.pdf`) también aceptan `?access_token=<jwt>`
@@ -32,16 +33,20 @@ Todo error responde `{ "code": "STRING", "message": "texto en español", "detail
 
 `AuthResponse` = `{ token, expiresIn: 3600, user: {id, name, email}, restaurant: Restaurant }`
 
-## Restaurante y planes
+## Restaurante, planes y facturación (US20)
 
 - `GET /plans` → `Plan[]`
 - `GET /restaurant` → `Restaurant`
-- `PUT /restaurant` `{name, address?}` → `Restaurant`
-- `PUT /restaurant/plan` `{planCode}` → `Restaurant` (v1: sin pasarela de pago)
+- `PUT /restaurant` `{name, address?, logoUrl?}` → `Restaurant`
+- `PUT /restaurant/plan` `{planCode, holderName?, cardNumber?, brand?, expMonth?, expYear?}` → `Restaurant` (compatible con `{planCode}`; si se envían datos de tarjeta guarda el método enmascarado y registra un cobro simulado `PAID`)
+- `GET /restaurant/billing` → `{planCode, planName, monthlyPricePen, paymentMethod: PaymentMethod|null, transactions: BillingTransaction[]}`
+- `PUT /restaurant/billing/payment-method` `{holderName, cardNumber, brand?, expMonth, expYear}` → `PaymentMethod` (solo almacena `last4`, nunca el PAN completo)
 
 `Plan` = `{code: "EMPRENDEDOR"|"CRECIMIENTO"|"PRO", name, priceSoles, maxTables, maxDishes, aiAnalysis: bool}`
 (`maxTables`/`maxDishes` = `null` → ilimitado)
 `Restaurant` = `{id(uuid), name, address, plan: Plan, tableCount, dishCount}`
+`PaymentMethod` = `{brand, last4, holderName, expMonth, expYear}`
+`BillingTransaction` = `{id(uuid), restaurantId(uuid), planCode, amountPen, currency: "PEN", status: "PAID", cardBrand|null, cardLast4|null, createdAt}`
 
 ## Mesas y QR
 
@@ -50,7 +55,7 @@ Todo error responde `{ "code": "STRING", "message": "texto en español", "detail
 - `POST /tables` `{label: "Terraza 01"}` → 201 `Table`
 - `PATCH /tables/{id}` `{active: bool}` → `Table`
 - `GET /tables/{id}/qr.png?size=1024` → `image/png`
-- `GET /tables/qr-sheet.pdf?ids=<uuid,uuid>` (sin `ids` = todas) → `application/pdf` (una tarjeta por mesa con nombre del restaurante, mesa e instrucciones)
+- `GET /tables/qr-sheet.pdf?ids=<uuid,uuid>` (sin `ids` = todas) → `application/pdf` (una tarjeta por mesa con logo del restaurante o insignia de marca, nombre, mesa e instrucciones localizadas)
 
 `Table` = `{id, label, token, active, menuUrl}` — `token`: 22 chars base64url aleatorio (no secuencial).
 `menuUrl` = `{PUBLIC_WEB_URL}/m/{token}`.
@@ -82,7 +87,7 @@ Si `modelId` es nulo al crear, se asigna el modelo por defecto de la categoría 
 ## Biblioteca 3D y activos
 
 - `GET /models` → `Model[]`
-- `GET /assets/models/{id}.glb` → `model/gltf-binary`, `ETag`, `Cache-Control: public, max-age=31536000, immutable`, soporta `If-None-Match` → 304
+- `GET /assets/models/{id}.glb` → `model/gltf-binary`, `ETag`, `Cache-Control: public, max-age=31536000, immutable`, soporta `If-None-Match` → 304 (si `platter.assets.cdn-base-url` está configurado, redirige `302` al CDN y `/models` expone la URL del CDN)
 - `GET /media/photos/{photoId}` → imagen (caché pública)
 
 `Model` = `{ id, name, category, glbUrl, dimensions: {widthM, depthM, heightM} }` (escala real en metros)
@@ -101,6 +106,7 @@ Solo platos `PUBLISHED`. Platos agotados se incluyen con `available: false`. Pla
 ## Analítica (dueño)
 
 - `GET /analytics/summary?days=7` → `{ days, qrScans, dishViews, arLaunches, avgArSeconds, topDishes: [{dishId, name, views, arLaunches}], topTables: [{label, scans}] }`
+- `GET /analytics/export.csv?days=7` → `text/csv; charset=UTF-8`, `Content-Disposition: attachment; filename="platter-metrics.csv"` (resumen, métricas diarias, platos y mesas)
 
 ## URLs web
 

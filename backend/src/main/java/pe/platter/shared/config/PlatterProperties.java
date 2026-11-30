@@ -12,7 +12,8 @@ public record PlatterProperties(
         @DefaultValue Jwt jwt,
         @DefaultValue Storage storage,
         @DefaultValue Ai ai,
-        @DefaultValue Demo demo) {
+        @DefaultValue Demo demo,
+        @DefaultValue Assets assets) {
 
     public record Jwt(
             @DefaultValue("change-me-please-this-is-a-dev-only-secret-32b") String secret,
@@ -48,5 +49,24 @@ public record PlatterProperties(
      * (se renuevan al arrancar si quedaron desactualizadas); se desactiva en las pruebas.
      */
     public record Demo(@DefaultValue("true") boolean enabled, @DefaultValue("true") boolean history) {
+    }
+
+    /** T22.2: URL base de CDN opcional para activos 3D (.glb). Si está vacía, el backend los despacha directo. */
+    public record Assets(@DefaultValue("") String cdnBaseUrl) {
+
+        public boolean hasCdn() {
+            return cdnBaseUrl != null && !cdnBaseUrl.isBlank();
+        }
+
+        public String glbUrl(String modelId) {
+            if (!hasCdn()) {
+                return null;
+            }
+            String base = cdnBaseUrl.trim();
+            while (base.endsWith("/")) {
+                base = base.substring(0, base.length() - 1);
+            }
+            return base + "/models/" + modelId + ".glb";
+        }
     }
 }
