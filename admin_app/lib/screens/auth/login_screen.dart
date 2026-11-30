@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../api/error_messages.dart';
+import '../../l10n/app_strings.dart';
 import '../../state/session.dart';
+import '../../widgets/legal_links.dart';
 import 'auth_layout.dart';
 import 'register_screen.dart';
 
-String? validateEmail(String? v) {
+String? validateEmail(String? v, [AppStrings? strings]) {
+  final s = strings ?? const AppStrings(LocaleController.enUS);
   final value = v?.trim() ?? '';
-  if (value.isEmpty) return 'Ingresa tu correo';
-  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value)) return 'Correo no válido';
+  if (value.isEmpty) return s.emailRequired;
+  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value)) return s.emailInvalid;
   return null;
 }
 
@@ -43,7 +46,7 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       await SessionScope.read(context).login(_email.text.trim(), _password.text);
     } catch (e) {
-      if (mounted) setState(() => _error = friendlyError(e));
+      if (mounted) setState(() => _error = friendlyErrorLocalized(context, e));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -62,9 +65,10 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final s = AppStrings.of(context);
     return AuthLayout(
-      title: 'Bienvenido de vuelta',
-      subtitle: 'Gestiona tu carta en Realidad Aumentada.',
+      title: s.loginTitle,
+      subtitle: s.loginSubtitle,
       child: Form(
         key: _formKey,
         child: AutofillGroup(
@@ -77,11 +81,11 @@ class _LoginScreenState extends State<LoginScreen> {
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Correo electrónico',
-                  prefixIcon: Icon(Icons.email_outlined),
+                decoration: InputDecoration(
+                  labelText: s.emailLabel,
+                  prefixIcon: const Icon(Icons.email_outlined),
                 ),
-                validator: validateEmail,
+                validator: (v) => validateEmail(v, s),
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -91,15 +95,15 @@ class _LoginScreenState extends State<LoginScreen> {
                 autofillHints: const [AutofillHints.password],
                 onFieldSubmitted: (_) => _submit(),
                 decoration: InputDecoration(
-                  labelText: 'Contraseña',
+                  labelText: s.passwordLabel,
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
-                    tooltip: _obscure ? 'Mostrar' : 'Ocultar',
+                    tooltip: _obscure ? s.showPassword : s.hidePassword,
                     icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
                     onPressed: () => setState(() => _obscure = !_obscure),
                   ),
                 ),
-                validator: (v) => (v == null || v.isEmpty) ? 'Ingresa tu contraseña' : null,
+                validator: (v) => (v == null || v.isEmpty) ? s.passwordRequired : null,
               ),
               if (_error != null) ...[
                 const SizedBox(height: 16),
@@ -129,14 +133,14 @@ class _LoginScreenState extends State<LoginScreen> {
                         dimension: 20,
                         child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                       )
-                    : const Text('Iniciar sesión'),
+                    : Text(s.signIn),
               ),
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
                 onPressed: _loading ? null : _useDemo,
                 icon: const Icon(Icons.play_circle_outline_rounded),
-                label: const Text('Entrar con la cuenta demo'),
+                label: Text(s.enterWithDemo),
               ),
               const SizedBox(height: 20),
               Row(
@@ -144,7 +148,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const Expanded(child: Divider()),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text('o', style: theme.textTheme.bodySmall),
+                    child: Text(s.or, style: theme.textTheme.bodySmall),
                   ),
                   const Expanded(child: Divider()),
                 ],
@@ -154,8 +158,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 onPressed: _loading
                     ? null
                     : () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RegisterScreen())),
-                child: const Text('¿Nuevo en Platter? Registra tu restaurante'),
+                child: Text(s.newToPlatter),
               ),
+              const SizedBox(height: 16),
+              const LegalLinks(),
             ],
           ),
         ),

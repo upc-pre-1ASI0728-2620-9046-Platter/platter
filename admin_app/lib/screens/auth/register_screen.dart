@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../api/api_exception.dart';
 import '../../api/error_messages.dart';
+import '../../l10n/app_strings.dart';
 import '../../state/session.dart';
+import '../../widgets/legal_links.dart';
 import 'auth_layout.dart';
 import 'login_screen.dart';
 
@@ -51,7 +53,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = friendlyError(e);
+        _error = friendlyErrorLocalized(context, e);
         if (e is ApiException) _fieldErrors = e.fieldErrors;
       });
     } finally {
@@ -63,16 +65,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     return AuthLayout(
-      title: 'Registra tu restaurante',
-      subtitle: 'Crea tu cuenta y publica tu carta en minutos.',
-      leading: Padding(
-        padding: const EdgeInsets.only(bottom: 16),
-        child: TextButton.icon(
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.arrow_back_rounded),
-          label: const Text('Volver'),
-        ),
+      title: s.registerTitle,
+      subtitle: s.registerSubtitle,
+      leading: TextButton.icon(
+        onPressed: () => Navigator.of(context).maybePop(),
+        icon: const Icon(Icons.arrow_back_rounded),
+        label: Text(s.back),
       ),
       child: Form(
         key: _formKey,
@@ -83,51 +83,51 @@ class _RegisterScreenState extends State<RegisterScreen> {
               controller: _ownerName,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
-                labelText: 'Tu nombre',
+                labelText: s.ownerNameLabel,
                 prefixIcon: const Icon(Icons.person_outline),
                 errorText: _fieldErrors['ownerName'],
               ),
-              validator: (v) => _required(v, 'Ingresa tu nombre'),
+              validator: (v) => _required(v, s.ownerNameRequired),
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               decoration: InputDecoration(
-                labelText: 'Correo electrónico',
+                labelText: s.emailLabel,
                 prefixIcon: const Icon(Icons.email_outlined),
                 errorText: _fieldErrors['email'],
               ),
-              validator: validateEmail,
+              validator: (v) => validateEmail(v, s),
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _password,
               obscureText: true,
               decoration: InputDecoration(
-                labelText: 'Contraseña',
-                helperText: 'Mínimo 8 caracteres',
+                labelText: s.passwordLabel,
+                helperText: s.passwordMinHelper,
                 prefixIcon: const Icon(Icons.lock_outline),
                 errorText: _fieldErrors['password'],
               ),
-              validator: (v) => (v == null || v.length < 8) ? 'Mínimo 8 caracteres' : null,
+              validator: (v) => (v == null || v.length < 8) ? s.passwordMinHelper : null,
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _restaurantName,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
-                labelText: 'Nombre del restaurante',
+                labelText: s.restaurantNameLabel,
                 prefixIcon: const Icon(Icons.storefront_outlined),
                 errorText: _fieldErrors['restaurantName'],
               ),
-              validator: (v) => _required(v, 'Ingresa el nombre del restaurante'),
+              validator: (v) => _required(v, s.restaurantNameRequired),
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _address,
               decoration: InputDecoration(
-                labelText: 'Dirección (opcional)',
+                labelText: s.addressOptionalLabel,
                 prefixIcon: const Icon(Icons.place_outlined),
                 errorText: _fieldErrors['address'],
               ),
@@ -145,8 +145,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       dimension: 20,
                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                     )
-                  : const Text('Crear cuenta'),
+                  : Text(s.createAccount),
             ),
+            const SizedBox(height: 16),
+            const LegalLinks(),
           ],
         ),
       ),

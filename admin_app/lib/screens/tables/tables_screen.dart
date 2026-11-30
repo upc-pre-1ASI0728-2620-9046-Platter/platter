@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../api/api_exception.dart';
 import '../../api/error_messages.dart';
+import '../../l10n/app_strings.dart';
 import '../../models/dining_table.dart';
 import '../../state/session.dart';
 import '../../theme/platter_theme.dart';
@@ -42,21 +43,29 @@ class _TablesScreenState extends State<TablesScreen> {
         _selected.removeWhere((id) => !tables.any((t) => t.id == id));
       });
     } catch (e) {
-      if (mounted) setState(() => _error = friendlyError(e));
+      if (mounted) setState(() => _error = friendlyErrorLocalized(context, e));
     }
   }
 
   String _tableError(Object e) {
+    final s = AppStrings.of(context);
     if (e is ApiException && e.code == 'PLAN_LIMIT_REACHED') {
       final max = SessionScope.read(context).restaurant?.plan?.maxTables;
+      if (s.isEs) {
+        return max == null
+            ? 'Alcanzaste el límite de mesas de tu plan. Mejóralo en la pestaña Cuenta.'
+            : 'Tu plan permite hasta $max mesas. Mejóralo en la pestaña Cuenta para agregar más.';
+      }
       return max == null
-          ? 'Alcanzaste el límite de mesas de tu plan. Mejóralo en la pestaña Cuenta.'
-          : 'Tu plan permite hasta $max mesas. Mejóralo en la pestaña Cuenta para agregar más.';
+          ? 'You reached your plan table limit. Upgrade in the Account tab.'
+          : 'Your plan allows up to $max tables. Upgrade in the Account tab to add more.';
     }
     if (e is ApiException && e.code == 'DUPLICATE_TABLE') {
-      return 'Ya existe una mesa con esa etiqueta. Usa un nombre distinto.';
+      return s.isEs
+          ? 'Ya existe una mesa con esa etiqueta. Usa un nombre distinto.'
+          : 'A table with that label already exists. Use a different name.';
     }
-    return friendlyError(e);
+    return friendlyErrorLocalized(context, e);
   }
 
   Future<void> _afterCreate(String message) async {
@@ -70,7 +79,10 @@ class _TablesScreenState extends State<TablesScreen> {
     if (label == null || !mounted) return;
     try {
       final t = await SessionScope.read(context).api.createTable(label);
-      if (mounted) await _afterCreate('Se creó "${t.label}"');
+      if (mounted) {
+        final s = AppStrings.of(context);
+        await _afterCreate(s.isEs ? 'Se creó "${t.label}"' : 'Created "${t.label}"');
+      }
     } catch (e) {
       if (mounted) showSnack(context, _tableError(e), error: true);
     }
@@ -84,12 +96,19 @@ class _TablesScreenState extends State<TablesScreen> {
         context,
       ).api.createTablesBatch(from: req.from, to: req.to, prefix: req.prefix);
       if (!mounted) return;
+      final s = AppStrings.of(context);
       final requested = req.to - req.from + 1;
-      final msg = created.isEmpty
-          ? 'No se crearon mesas: todas las etiquetas ya existían.'
-          : created.length < requested
-          ? 'Se crearon ${created.length} mesas (se omitieron ${requested - created.length} existentes).'
-          : 'Se crearon ${created.length} mesas.';
+      final msg = s.isEs
+          ? (created.isEmpty
+              ? 'No se crearon mesas: todas las etiquetas ya existían.'
+              : created.length < requested
+                  ? 'Se crearon ${created.length} mesas (se omitieron ${requested - created.length} existentes).'
+                  : 'Se crearon ${created.length} mesas.')
+          : (created.isEmpty
+              ? 'No tables created: all labels already existed.'
+              : created.length < requested
+                  ? 'Created ${created.length} tables (${requested - created.length} existing skipped).'
+                  : 'Created ${created.length} tables.');
       await _afterCreate(msg);
     } catch (e) {
       if (mounted) showSnack(context, _tableError(e), error: true);
@@ -107,7 +126,7 @@ class _TablesScreenState extends State<TablesScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _replace(t));
-      showSnack(context, friendlyError(e), error: true);
+      showSnack(context, friendlyErrorLocalized(context, e), error: true);
     } finally {
       if (mounted) setState(() => _pending.remove(t.id));
     }
@@ -142,6 +161,7 @@ class _TablesScreenState extends State<TablesScreen> {
   }
 
   void _showAddMenu() {
+    final s = AppStrings.of(context);
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -151,8 +171,8 @@ class _TablesScreenState extends State<TablesScreen> {
           children: [
             ListTile(
               leading: const Icon(Icons.playlist_add),
-              title: const Text('Generar mesas'),
-              subtitle: const Text('Crea un rango, p. ej. Mesa 1 a Mesa 20'),
+              title: Text(s.generateTables),
+              subtitle: Text(s.generateTablesSub),
               onTap: () {
                 Navigator.pop(context);
                 _generateTables();
@@ -160,8 +180,8 @@ class _TablesScreenState extends State<TablesScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.add),
-              title: const Text('Agregar mesa'),
-              subtitle: const Text('Con una etiqueta libre, p. ej. Terraza 01'),
+              title: Text(s.addTable),
+              subtitle: Text(s.addTableSub),
               onTap: () {
                 Navigator.pop(context);
                 _addTable();
@@ -175,18 +195,19 @@ class _TablesScreenState extends State<TablesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     return Scaffold(
       appBar: _selecting
           ? AppBar(
               leading: IconButton(
-                tooltip: 'Cancelar selección',
+                tooltip: s.cancelSelection,
                 icon: const Icon(Icons.close),
                 onPressed: () => setState(_selected.clear),
               ),
-              title: Text('${_selected.length} seleccionada${_selected.length == 1 ? '' : 's'}'),
+              title: Text(s.selectedCount(_selected.length)),
               actions: [
                 IconButton(
-                  tooltip: 'Seleccionar todas',
+                  tooltip: s.selectAll,
                   icon: const Icon(Icons.select_all),
                   onPressed: () => setState(() => _selected.addAll(_tables?.map((t) => t.id) ?? const [])),
                 ),
@@ -205,33 +226,31 @@ class _TablesScreenState extends State<TablesScreen> {
           ? FloatingActionButton.extended(
               onPressed: _showAddMenu,
               icon: const Icon(Icons.add),
-              label: const Text('Agregar mesas'),
+              label: Text(s.addTablesFab),
             )
           : null,
-      body: SafeArea(bottom: false, child: _buildBody()),
+      body: SafeArea(bottom: false, child: _buildBody(s)),
     );
   }
 
-  Widget _buildBody() {
+  Widget _buildBody(AppStrings s) {
     if (_error != null && _tables == null) return ErrorView(message: _error!, onRetry: _load);
     final tables = _tables;
     if (tables == null) return const LoadingView();
     if (tables.isEmpty) {
       return EmptyView(
         icon: Icons.qr_code_2,
-        title: 'Aún no tienes mesas',
-        message:
-            'Crea tus mesas para generar un código QR por cada una. '
-            'Tus comensales lo escanean para ver la carta en realidad aumentada.',
+        title: s.noTablesTitle,
+        message: s.noTablesMessage,
         action: Column(
           children: [
             FilledButton.icon(
               onPressed: _generateTables,
               icon: const Icon(Icons.playlist_add),
-              label: const Text('Generar mesas'),
+              label: Text(s.generateTables),
             ),
             const SizedBox(height: 8),
-            TextButton.icon(onPressed: _addTable, icon: const Icon(Icons.add), label: const Text('Agregar una mesa')),
+            TextButton.icon(onPressed: _addTable, icon: const Icon(Icons.add), label: Text(s.addSingleTable)),
           ],
         ),
       );
@@ -248,10 +267,9 @@ class _TablesScreenState extends State<TablesScreen> {
           if (!_selecting)
             SliverToBoxAdapter(
               child: PageHeader(
-                title: 'Mesas y QR',
-                subtitle:
-                    'Cada mesa tiene su propio código. Toca una para verlo; mantén presionado para elegir varias.',
-                actions: [IconButton(tooltip: 'Actualizar', onPressed: _load, icon: const Icon(Icons.refresh_rounded))],
+                title: s.tablesAndQr,
+                subtitle: s.tablesSubtitle,
+                actions: [IconButton(tooltip: s.refresh, onPressed: _load, icon: const Icon(Icons.refresh_rounded))],
               ),
             ),
           SliverToBoxAdapter(
@@ -269,9 +287,9 @@ class _TablesScreenState extends State<TablesScreen> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   alignment: WrapAlignment.spaceBetween,
                   children: [
-                    _Stat(value: '${tables.length}', label: max != null ? 'mesas de $max' : 'mesas'),
-                    _Stat(value: '$active', label: 'activas'),
-                    if (restaurant?.plan != null) _Stat(value: restaurant!.plan!.name, label: 'tu plan'),
+                    _Stat(value: '${tables.length}', label: s.tablesOfMax(max)),
+                    _Stat(value: '$active', label: s.activePlural),
+                    if (restaurant?.plan != null) _Stat(value: restaurant!.plan!.name, label: s.yourPlanLower),
                     FilledButton.icon(
                       style: FilledButton.styleFrom(
                         backgroundColor: PlatterColors.aji,
@@ -279,7 +297,7 @@ class _TablesScreenState extends State<TablesScreen> {
                       ),
                       onPressed: _downloadPdf,
                       icon: const Icon(Icons.print_rounded),
-                      label: const Text('Imprimir todos los QR'),
+                      label: Text(s.printAllQrs),
                     ),
                   ],
                 ),
@@ -366,6 +384,7 @@ class _TableCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final scheme = theme.colorScheme;
     return Card(
       shape: RoundedRectangleBorder(
@@ -429,7 +448,7 @@ class _TableCard extends StatelessWidget {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      table.active ? 'Activa' : 'Inactiva',
+                      table.active ? s.tableActive : s.tableInactive,
                       style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                     ),
                   ),
@@ -484,6 +503,7 @@ class _QrDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final api = SessionScope.read(context).api;
     return AlertDialog(
       title: Text(table.label),
@@ -500,7 +520,7 @@ class _QrDialog extends StatelessWidget {
             if (!table.active)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text('Esta mesa está inactiva.', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                child: Text(s.tableInactiveWarning, style: TextStyle(color: Theme.of(context).colorScheme.error)),
               ),
           ],
         ),
@@ -510,20 +530,20 @@ class _QrDialog extends StatelessWidget {
         TextButton.icon(
           onPressed: () {
             Clipboard.setData(ClipboardData(text: table.menuUrl));
-            showSnack(context, 'Enlace copiado');
+            showSnack(context, s.linkCopied);
           },
           icon: const Icon(Icons.copy),
-          label: const Text('Copiar enlace'),
+          label: Text(s.copyLink),
         ),
         TextButton.icon(
           onPressed: () => openExternal(context, Uri.parse(table.menuUrl)),
           icon: const Icon(Icons.open_in_new),
-          label: const Text('Abrir carta'),
+          label: Text(s.openMenu),
         ),
         FilledButton.icon(
           onPressed: onDownloadPdf,
           icon: const Icon(Icons.picture_as_pdf_outlined),
-          label: const Text('Descargar PDF'),
+          label: Text(s.downloadPdf),
         ),
       ],
     );
@@ -553,22 +573,23 @@ class _AddTableDialogState extends State<_AddTableDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     return AlertDialog(
-      title: const Text('Agregar mesa'),
+      title: Text(s.addTable),
       content: Form(
         key: _formKey,
         child: TextFormField(
           controller: _label,
           autofocus: true,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(labelText: 'Etiqueta', hintText: 'Terraza 01'),
+          decoration: InputDecoration(labelText: s.labelField, hintText: s.labelHint),
           onFieldSubmitted: (_) => _submit(),
-          validator: (v) => (v == null || v.trim().isEmpty) ? 'Ingresa una etiqueta' : null,
+          validator: (v) => (v == null || v.trim().isEmpty) ? s.enterLabel : null,
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
-        FilledButton(onPressed: _submit, child: const Text('Agregar')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(s.cancel)),
+        FilledButton(onPressed: _submit, child: Text(s.add)),
       ],
     );
   }
@@ -592,7 +613,17 @@ class _BatchDialogState extends State<_BatchDialog> {
   final _formKey = GlobalKey<FormState>();
   final _from = TextEditingController(text: '1');
   final _to = TextEditingController(text: '10');
-  final _prefix = TextEditingController(text: 'Mesa');
+  late final TextEditingController _prefix;
+  bool _initialized = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initialized) {
+      _prefix = TextEditingController(text: AppStrings.of(context).isEs ? 'Mesa' : 'Table');
+      _initialized = true;
+    }
+  }
 
   @override
   void dispose() {
@@ -607,17 +638,18 @@ class _BatchDialogState extends State<_BatchDialog> {
     Navigator.pop(context, _BatchRequest(int.parse(_from.text), int.parse(_to.text), _prefix.text.trim()));
   }
 
-  String? _number(String? v) {
+  String? _number(String? v, AppStrings s) {
     final n = int.tryParse(v ?? '');
-    if (n == null || n < 1) return 'Número ≥ 1';
+    if (n == null || n < 1) return s.numberMin1;
     return null;
   }
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final digits = [FilteringTextInputFormatter.digitsOnly];
     return AlertDialog(
-      title: const Text('Generar mesas'),
+      title: Text(s.generateTables),
       content: Form(
         key: _formKey,
         child: Column(
@@ -625,8 +657,8 @@ class _BatchDialogState extends State<_BatchDialog> {
           children: [
             TextFormField(
               controller: _prefix,
-              decoration: const InputDecoration(labelText: 'Prefijo'),
-              validator: (v) => (v == null || v.trim().isEmpty) ? 'Ingresa un prefijo' : null,
+              decoration: InputDecoration(labelText: s.prefix),
+              validator: (v) => (v == null || v.trim().isEmpty) ? s.enterPrefix : null,
             ),
             const SizedBox(height: 12),
             Row(
@@ -637,8 +669,8 @@ class _BatchDialogState extends State<_BatchDialog> {
                     controller: _from,
                     keyboardType: TextInputType.number,
                     inputFormatters: digits,
-                    decoration: const InputDecoration(labelText: 'Desde'),
-                    validator: _number,
+                    decoration: InputDecoration(labelText: s.fromField),
+                    validator: (v) => _number(v, s),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -647,14 +679,14 @@ class _BatchDialogState extends State<_BatchDialog> {
                     controller: _to,
                     keyboardType: TextInputType.number,
                     inputFormatters: digits,
-                    decoration: const InputDecoration(labelText: 'Hasta'),
+                    decoration: InputDecoration(labelText: s.toField),
                     validator: (v) {
-                      final base = _number(v);
+                      final base = _number(v, s);
                       if (base != null) return base;
                       final from = int.tryParse(_from.text) ?? 1;
                       final to = int.parse(v!);
-                      if (to < from) return 'Debe ser ≥ desde';
-                      if (to - from >= 200) return 'Máx. 200 a la vez';
+                      if (to < from) return s.mustBeGeFrom;
+                      if (to - from >= 200) return s.max200AtOnce;
                       return null;
                     },
                   ),
@@ -665,8 +697,7 @@ class _BatchDialogState extends State<_BatchDialog> {
             ListenableBuilder(
               listenable: Listenable.merge([_prefix, _from, _to]),
               builder: (context, _) => Text(
-                'Se crearán: ${_prefix.text.trim()} ${_from.text} … ${_prefix.text.trim()} ${_to.text}\n'
-                'Las etiquetas que ya existan se omitirán.',
+                s.batchPreview(_prefix.text.trim(), _from.text, _to.text),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
@@ -674,8 +705,8 @@ class _BatchDialogState extends State<_BatchDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
-        FilledButton(onPressed: _submit, child: const Text('Generar')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(s.cancel)),
+        FilledButton(onPressed: _submit, child: Text(s.generate)),
       ],
     );
   }

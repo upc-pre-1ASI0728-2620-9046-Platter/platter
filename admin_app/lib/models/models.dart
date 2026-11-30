@@ -1,5 +1,6 @@
 export 'analysis.dart';
 export 'analytics.dart';
+export 'billing.dart';
 export 'catalog.dart';
 export 'dining_table.dart';
 export 'dish.dart';

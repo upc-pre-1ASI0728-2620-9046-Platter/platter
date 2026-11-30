@@ -42,7 +42,7 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
-        value: gemini-2.5-flash
+        value: gemini-3.5-flash
       - key: PUBLIC_WEB_URL
         value: https://platter-web.onrender.com
       - key: CACHE_TYPE

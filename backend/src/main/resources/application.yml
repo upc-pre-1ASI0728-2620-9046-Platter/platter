@@ -1,6 +1,10 @@
 spring:
   application:
     name: platter-backend
+  messages:
+    basename: messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/platter}
     username: ${DATABASE_USER:platter}
@@ -58,9 +62,11 @@ platter:
       secret-key: ${S3_SECRET_KEY:}
   ai:
     api-key: ${GEMINI_API_KEY:}
-    model: ${GEMINI_MODEL:gemini-2.5-flash}
-    timeout: 5000ms
+    model: ${GEMINI_MODEL:gemini-3.5-flash}
+    timeout: 15000ms
     low-confidence-threshold: 0.5
   demo:
     enabled: ${DEMO_DATA:true}
     history: ${DEMO_HISTORY:true}
+  assets:
+    cdn-base-url: ${ASSETS_CDN_BASE_URL:}

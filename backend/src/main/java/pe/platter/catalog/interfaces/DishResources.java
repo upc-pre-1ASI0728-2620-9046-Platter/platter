@@ -11,15 +11,18 @@ import pe.platter.assets.application.ModelLibrary;
 import pe.platter.assets.interfaces.ModelResource;
 import pe.platter.catalog.domain.Allergen;
 import pe.platter.catalog.domain.Dish;
+import pe.platter.shared.config.PlatterProperties;
 import pe.platter.shared.web.ApiUrls;
 
 @Component
 public class DishResources {
 
     private final ModelLibrary models;
+    private final PlatterProperties.Assets assets;
 
-    DishResources(ModelLibrary models) {
+    DishResources(ModelLibrary models, PlatterProperties properties) {
         this.models = models;
+        this.assets = properties.assets();
     }
 
     public static String photoUrl(UUID photoId) {
@@ -31,7 +34,7 @@ public class DishResources {
     }
 
     public ModelResource model(String modelId) {
-        return models.find(modelId).map(ModelResource::from).orElse(null);
+        return models.find(modelId).map(m -> ModelResource.from(m, assets)).orElse(null);
     }
 
     DishResource toResource(Dish d) {
