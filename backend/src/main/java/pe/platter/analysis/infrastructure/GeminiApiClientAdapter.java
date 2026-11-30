@@ -62,16 +62,7 @@ class GeminiApiClientAdapter {
     private static final String FALLBACK_MODEL = "gemini-3.1-flash-lite";
 
     GastronomicInference generate(byte[] image, String mimeType) {
-        Map<String, Object> body = Map.of(
-                "contents", List.of(Map.of("parts", List.of(
-                        Map.of("text", PROMPT),
-                        Map.of("inlineData", Map.of("mimeType", mimeType,
-                                "data", Base64.getEncoder().encodeToString(image)))))),
-                "generationConfig", Map.of(
-                        "temperature", 0.4,
-                        "responseMimeType", "application/json",
-                        "responseSchema", responseSchema()));
-
+        Map<String, Object> body = requestBody(image, mimeType);
         try {
             return callModel(config.model(), body);
         } catch (RuntimeException primaryError) {
@@ -80,6 +71,24 @@ class GeminiApiClientAdapter {
             }
             throw primaryError;
         }
+    }
+
+    /**
+     * Cuerpo de generateContent. El razonamiento ("thinking") se limita a nivel bajo: con el nivel por defecto
+     * gemini-3.5-flash tarda 30–45 s en esta tarea y siempre excede el timeout de 15 s; en "low" responde en 3–5 s
+     * con la misma calidad de identificación. El modelo de respaldo acepta el mismo parámetro.
+     */
+    Map<String, Object> requestBody(byte[] image, String mimeType) {
+        return Map.of(
+                "contents", List.of(Map.of("parts", List.of(
+                        Map.of("text", PROMPT),
+                        Map.of("inlineData", Map.of("mimeType", mimeType,
+                                "data", Base64.getEncoder().encodeToString(image)))))),
+                "generationConfig", Map.of(
+                        "temperature", 0.4,
+                        "responseMimeType", "application/json",
+                        "responseSchema", responseSchema(),
+                        "thinkingConfig", Map.of("thinkingLevel", "low")));
     }
 
     private GastronomicInference callModel(String modelName, Map<String, Object> body) {

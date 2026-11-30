@@ -50,6 +50,18 @@ class GeminiResilienceTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void limitsThinkingSoTheModelAnswersWithinTheTimeout() {
+        GeminiApiClientAdapter adapter = new GeminiApiClientAdapter(RestClient.builder(), json, properties("k"));
+
+        Map<String, Object> config = (Map<String, Object>) adapter.requestBody(new byte[] {1}, "image/jpeg")
+                .get("generationConfig");
+
+        assertThat(config).containsEntry("thinkingConfig", Map.of("thinkingLevel", "low"));
+        assertThat(config).containsEntry("responseMimeType", "application/json");
+    }
+
+    @Test
     void opensCircuitAfterRepeatedFailuresAndFailsFast() {
         AtomicInteger calls = new AtomicInteger();
         GeminiApiClientAdapter failing = new GeminiApiClientAdapter(RestClient.builder(), json, properties("k")) {
