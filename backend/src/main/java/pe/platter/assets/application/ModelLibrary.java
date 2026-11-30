@@ -32,30 +32,54 @@ public class ModelLibrary {
     public static final String GENERIC_MODEL_ID = "generico";
     private static final Logger log = LoggerFactory.getLogger(ModelLibrary.class);
 
-    /** Palabras clave del nombre/categoría del plato → modelo estándar de la biblioteca (US10 Scenario 1). */
+    /**
+     * Palabras clave del nombre/categoría del plato → modelo estándar de la biblioteca (US10 Scenario 1).
+     * Gana la primera clave que aparezca, así que van de lo más específico a lo más genérico
+     * (p. ej. "pan con" antes que "chicharron", y "chicharron" antes que "chicha").
+     */
     private static final Map<String, String> KEYWORDS = new LinkedHashMap<>();
 
+    private static void map(String model, String... keywords) {
+        for (String keyword : keywords) {
+            KEYWORDS.put(keyword, model);
+        }
+    }
+
     static {
-        KEYWORDS.put("cebiche", "ceviche");
-        KEYWORDS.put("ceviche", "ceviche");
-        KEYWORDS.put("tiradito", "ceviche");
-        KEYWORDS.put("lomo", "lomo-saltado");
-        KEYWORDS.put("saltado", "lomo-saltado");
-        KEYWORDS.put("aji de gallina", "aji-de-gallina");
-        KEYWORDS.put("causa", "causa");
-        KEYWORDS.put("hamburguesa", "hamburguesa");
-        KEYWORDS.put("burger", "hamburguesa");
-        KEYWORDS.put("sanguch", "hamburguesa");
-        KEYWORDS.put("sandwich", "hamburguesa");
-        KEYWORDS.put("pizza", "pizza");
-        KEYWORDS.put("ensalada", "ensalada");
-        KEYWORDS.put("postre", "postre");
-        KEYWORDS.put("suspiro", "postre");
-        KEYWORDS.put("torta", "postre");
-        KEYWORDS.put("chicha", "bebida");
-        KEYWORDS.put("bebida", "bebida");
-        KEYWORDS.put("jugo", "bebida");
-        KEYWORDS.put("limonada", "bebida");
+        // Nombres compuestos que contienen palabras de otros platos
+        map("postre", "arroz con leche");
+        map("arroz-con-pollo", "arroz con pollo", "arroz verde");
+        map("aji-de-gallina", "aji de gallina");
+        map("arroz-chaufa", "chaufa", "aeropuerto", "chijaukay", "tipakay");
+        map("tallarines", "tallarin", "spaghetti", "espagueti", "fetuccin", "fettuccin", "lasagna", "lasana",
+                "ravioli", "pasta");
+        map("pescado-frito", "chicharron de pescado", "jalea");
+        map("hamburguesa", "hamburguesa", "burger");
+        map("sanguche", "pan con", "butifarra", "sanguch", "sandwich", "triple");
+        map("chicharron", "chicharron", "lechon");
+        map("ceviche", "cebiche", "ceviche", "tiradito", "leche de tigre");
+        map("lomo-saltado", "lomo", "saltado");
+        map("causa", "causa");
+        map("papa-huancaina", "huancaina", "ocopa");
+        map("anticuchos", "anticucho", "brocheta", "parrill");
+        map("pollo-a-la-brasa", "brasa", "broaster", "rostizado");
+        map("alitas", "alita", "wings");
+        map("makis", "maki", "sushi", "acevichado", "nigiri");
+        map("sopa", "sopa", "caldo", "chupe", "sustancia", "parihuela", "aguadito", "shambar", "menestron");
+        map("pizza", "pizza");
+        map("ensalada", "ensalada");
+        map("picarones", "picaron");
+        map("helado", "helado", "sundae", "ice cream");
+        map("postre", "postre", "suspiro", "torta", "cheesecake", "brownie", "mazamorra", "tres leches");
+        // Bebidas
+        map("pisco-sour", "pisco", "sour", "chilcano", "coctel", "cocktail", "mojito", "algarrobina", "daiquiri");
+        map("cerveza", "cerveza", "beer", "pilsen", "cusquena", "chela");
+        map("cafe", "cafe", "capuccino", "cappuccino", "latte", "espresso", "expreso", "americano", "mocaccino",
+                "infusion", "chocolate caliente");
+        map("bebida", "chicha", "bebida", "jugo", "limonada", "refresco", "gaseosa", "emoliente");
+        // Genéricos: solo si no hubo nada más específico
+        map("pescado-frito", "pescado", "trucha");
+        map("pollo-a-la-brasa", "pollo");
     }
 
     private final Map<String, DishModel> models = new LinkedHashMap<>();

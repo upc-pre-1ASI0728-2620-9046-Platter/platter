@@ -90,6 +90,176 @@
     }
   },
   {
+    "id": "arroz-con-pollo",
+    "name": "Arroz con pollo",
+    "category": "Criollos",
+    "dimensions": {
+      "widthM": 0.28,
+      "depthM": 0.28,
+      "heightM": 0.055
+    }
+  },
+  {
+    "id": "pollo-a-la-brasa",
+    "name": "Pollo a la brasa",
+    "category": "Pollos",
+    "dimensions": {
+      "widthM": 0.3,
+      "depthM": 0.3,
+      "heightM": 0.057
+    }
+  },
+  {
+    "id": "anticuchos",
+    "name": "Anticuchos",
+    "category": "Parrillas",
+    "dimensions": {
+      "widthM": 0.32,
+      "depthM": 0.16,
+      "heightM": 0.044
+    }
+  },
+  {
+    "id": "papa-huancaina",
+    "name": "Papa a la huancaína",
+    "category": "Entradas",
+    "dimensions": {
+      "widthM": 0.26,
+      "depthM": 0.26,
+      "heightM": 0.05
+    }
+  },
+  {
+    "id": "chicharron",
+    "name": "Chicharrón con camote",
+    "category": "Fondos",
+    "dimensions": {
+      "widthM": 0.28,
+      "depthM": 0.28,
+      "heightM": 0.061
+    }
+  },
+  {
+    "id": "tallarines",
+    "name": "Tallarines rojos",
+    "category": "Pastas",
+    "dimensions": {
+      "widthM": 0.27,
+      "depthM": 0.27,
+      "heightM": 0.061
+    }
+  },
+  {
+    "id": "sopa",
+    "name": "Sopa criolla",
+    "category": "Sopas",
+    "dimensions": {
+      "widthM": 0.2,
+      "depthM": 0.2,
+      "heightM": 0.073
+    }
+  },
+  {
+    "id": "arroz-chaufa",
+    "name": "Arroz chaufa",
+    "category": "Chifa",
+    "dimensions": {
+      "widthM": 0.27,
+      "depthM": 0.27,
+      "heightM": 0.064
+    }
+  },
+  {
+    "id": "makis",
+    "name": "Makis acevichados",
+    "category": "Makis",
+    "dimensions": {
+      "widthM": 0.3,
+      "depthM": 0.13,
+      "heightM": 0.038
+    }
+  },
+  {
+    "id": "pescado-frito",
+    "name": "Pescado frito",
+    "category": "Pescados",
+    "dimensions": {
+      "widthM": 0.29,
+      "depthM": 0.29,
+      "heightM": 0.047
+    }
+  },
+  {
+    "id": "alitas",
+    "name": "Alitas BBQ",
+    "category": "Alitas",
+    "dimensions": {
+      "widthM": 0.26,
+      "depthM": 0.26,
+      "heightM": 0.055
+    }
+  },
+  {
+    "id": "picarones",
+    "name": "Picarones",
+    "category": "Postres",
+    "dimensions": {
+      "widthM": 0.24,
+      "depthM": 0.24,
+      "heightM": 0.036
+    }
+  },
+  {
+    "id": "helado",
+    "name": "Copa de helado",
+    "category": "Helados",
+    "dimensions": {
+      "widthM": 0.114,
+      "depthM": 0.114,
+      "heightM": 0.158
+    }
+  },
+  {
+    "id": "cafe",
+    "name": "Café",
+    "category": "Cafés",
+    "dimensions": {
+      "widthM": 0.146,
+      "depthM": 0.146,
+      "heightM": 0.069
+    }
+  },
+  {
+    "id": "pisco-sour",
+    "name": "Pisco sour",
+    "category": "Cócteles",
+    "dimensions": {
+      "widthM": 0.08,
+      "depthM": 0.08,
+      "heightM": 0.096
+    }
+  },
+  {
+    "id": "cerveza",
+    "name": "Cerveza",
+    "category": "Cervezas",
+    "dimensions": {
+      "widthM": 0.1,
+      "depthM": 0.1,
+      "heightM": 0.157
+    }
+  },
+  {
+    "id": "sanguche",
+    "name": "Pan con chicharrón",
+    "category": "Sánguches",
+    "dimensions": {
+      "widthM": 0.27,
+      "depthM": 0.17,
+      "heightM": 0.091
+    }
+  },
+  {
     "id": "generico",
     "name": "Plato genérico",
     "category": null,
