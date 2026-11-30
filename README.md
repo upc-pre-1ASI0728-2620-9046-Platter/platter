@@ -82,7 +82,7 @@ Variables: `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD`, `CACHE_TYPE` (`
 |---|---|
 | US01–US04 Landing, ROI, planes + calculadora, piloto | ✅ |
 | US05–US09 Foto → IA → validación manual → publicación | ✅ (requiere `GEMINI_API_KEY`; sin ella, carga manual) |
-| US10 Modelo 3D por categoría / selección manual | ✅ biblioteca de 10 modelos procedurales |
+| US10 Modelo 3D por categoría / selección manual | ✅ biblioteca de 27 modelos procedurales |
 | US11–US12 Mesas, QR y plantilla PDF imprimible | ✅ (logo del restaurante en la plantilla: pendiente) |
 | US13–US17 Carta sin registro, AR 1:1 con escala bloqueada, alérgenos | ✅ |
 | US18 Agotado por hoy | ✅ invalida la caché de la carta al instante |
