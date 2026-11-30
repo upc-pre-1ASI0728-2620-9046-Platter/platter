@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="es-PE">
+<html lang="en-US">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Carta digital · Platter</title>
-  <meta name="description" content="Mira la carta del restaurante y proyecta los platos en tu mesa con Realidad Aumentada. Sin apps ni registro.">
+  <title>Digital menu · Platter</title>
+  <meta name="description" content="Explore the restaurant menu and project dishes onto your table in Augmented Reality. No apps or sign-up.">
   <meta name="theme-color" content="#FCF7F1" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#17120F" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
@@ -20,7 +20,7 @@
   <script type="module" src="/m/app.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Saltar al menú</a>
+  <a class="skip-link" href="#main" data-i18n="skipLink">Skip to menu</a>
 
   <header class="topbar" id="topbar">
     <div class="topbar__inner">
@@ -28,55 +28,65 @@
         <p class="brand__eyebrow" id="tableLabel" aria-live="polite"><span class="skeleton skeleton--text" style="width:4.5rem"></span></p>
         <h1 class="brand__name" id="restaurantName"><span class="skeleton skeleton--title"></span></h1>
       </div>
-      <button class="btn btn--ghost filter-btn" id="filterBtn" type="button" aria-haspopup="dialog" aria-controls="filterSheet" hidden>
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
-        <span class="filter-btn__label"><span class="filter-btn__long">Filtrar </span>alérgenos</span>
-        <span class="filter-btn__count" id="filterCount" hidden></span>
-      </button>
+      <div class="topbar__controls">
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="langGroupAria">
+          <button type="button" class="lang-switch__btn" data-lang="en_US" aria-pressed="true" aria-label="English">EN</button>
+          <button type="button" class="lang-switch__btn" data-lang="es_419" aria-pressed="false" aria-label="Español">ES</button>
+        </div>
+        <button class="btn btn--ghost filter-btn" id="filterBtn" type="button" aria-haspopup="dialog" aria-controls="filterSheet" aria-expanded="false" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span class="filter-btn__label"><span class="filter-btn__long" data-i18n="filterLong">Filter </span><span data-i18n="filterShort">allergens</span></span>
+          <span class="filter-btn__count" id="filterCount" aria-live="polite" hidden></span>
+        </button>
+      </div>
     </div>
-    <nav class="chips" id="categoryNav" aria-label="Categorías de la carta" hidden></nav>
+    <nav class="chips" id="categoryNav" aria-label="Menu categories" data-i18n-aria="catNavAria" hidden></nav>
   </header>
 
   <main id="main" tabindex="-1">
-    <div id="notice" role="status"></div>
-    <div id="activeFilters"></div>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <div id="activeFilters" aria-live="polite"></div>
     <div id="content" aria-busy="true">
       <div class="menu-list" aria-hidden="true">
         <div class="card card--skeleton"><div class="skeleton card__photo"></div><div class="card__body"><span class="skeleton skeleton--title"></span><span class="skeleton skeleton--text"></span><span class="skeleton skeleton--text" style="width:60%"></span></div></div>
         <div class="card card--skeleton"><div class="skeleton card__photo"></div><div class="card__body"><span class="skeleton skeleton--title"></span><span class="skeleton skeleton--text"></span><span class="skeleton skeleton--text" style="width:60%"></span></div></div>
         <div class="card card--skeleton"><div class="skeleton card__photo"></div><div class="card__body"><span class="skeleton skeleton--title"></span><span class="skeleton skeleton--text"></span><span class="skeleton skeleton--text" style="width:60%"></span></div></div>
       </div>
-      <span class="sr-only">Cargando la carta…</span>
+      <span class="sr-only" data-i18n="loadingMenu">Loading menu…</span>
     </div>
   </main>
 
   <footer class="footer">
-    <p class="footer__brand"><span>Carta digital con</span> <a href="/" aria-label="Platter"><picture><source srcset="/brand/platter-logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="/brand/platter-logo.svg" alt="Platter" height="20"></picture></a></p>
-    <p>Las imágenes 3D son referenciales.</p>
+    <p class="footer__brand"><span data-i18n="footerBrandPrefix">Digital menu powered by</span> <a href="/" aria-label="Platter"><picture><source srcset="/brand/platter-logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="/brand/platter-logo.svg" alt="Platter" height="20"></picture></a></p>
+    <p data-i18n="footerRef">3D dish models are reference representations.</p>
+    <nav class="footer__links" aria-label="Legal" data-i18n-aria="footerLegalAria">
+      <a href="/terminos.html" data-i18n="footerTerms">Terms of Service</a>
+      <a href="/privacidad.html" data-i18n="footerPrivacy">Privacy Policy</a>
+    </nav>
   </footer>
 
-  <!-- Detalle del plato -->
-  <dialog class="sheet" id="dishSheet" aria-labelledby="dishTitle">
+  <!-- Dish detail & AR sheet -->
+  <dialog class="sheet" id="dishSheet" aria-modal="true" aria-labelledby="dishTitle">
     <div class="sheet__panel" id="dishPanel"></div>
   </dialog>
 
-  <!-- Filtro de alérgenos -->
-  <dialog class="sheet" id="filterSheet" aria-labelledby="filterTitle">
+  <!-- Allergen filter sheet -->
+  <dialog class="sheet" id="filterSheet" aria-modal="true" aria-labelledby="filterTitle">
     <form class="sheet__panel" method="dialog" id="filterForm">
       <div class="sheet__head">
-        <h2 id="filterTitle" class="sheet__title">Filtrar alérgenos</h2>
-        <button class="icon-btn" type="button" data-close aria-label="Cerrar filtro">
+        <h2 id="filterTitle" class="sheet__title" data-i18n="filterTitle">Filter allergens</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Close filter" data-i18n-aria="closeFilterAria">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
       </div>
-      <p class="muted">Ocultaremos los platos que contienen los alérgenos que marques.</p>
+      <p class="muted" data-i18n="filterDesc">We will hide dishes containing any allergen you select.</p>
       <fieldset class="toggles" id="allergenToggles">
-        <legend class="sr-only">Alérgenos a evitar</legend>
+        <legend class="sr-only" data-i18n="filterLegend">Allergens to avoid</legend>
       </fieldset>
-      <p class="fineprint">La información de alérgenos la declara el restaurante. Si tienes una alergia severa, confírmalo con el personal.</p>
+      <p class="fineprint" data-i18n="filterFineprint">Allergen information is provided by the restaurant. If you have a severe allergy, please confirm with staff.</p>
       <div class="sheet__actions">
-        <button class="btn btn--ghost" type="button" id="clearFilters">Quitar filtros</button>
-        <button class="btn btn--primary" type="submit" id="applyFilters">Aplicar</button>
+        <button class="btn btn--ghost" type="button" id="clearFilters" data-i18n="clearFilters">Clear filters</button>
+        <button class="btn btn--primary" type="submit" id="applyFilters" data-i18n="applyFilters">Apply</button>
       </div>
     </form>
   </dialog>

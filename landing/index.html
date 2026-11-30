@@ -1,22 +1,23 @@
 <!doctype html>
-<html lang="es-PE">
+<html lang="en-US">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Platter · Tu carta en Realidad Aumentada, creada con una foto</title>
-  <meta name="description" content="Platter digitaliza la carta de tu restaurante: tus clientes escanean el QR de la mesa y ven los platos en 3D, a tamaño real, sobre su mesa. Sin apps ni registro. Planes desde S/ 49 al mes.">
+  <title>Platter · Your Augmented Reality menu, created from a photo</title>
+  <meta name="description" content="Platter digitizes your restaurant menu: guests scan the table QR code and view dishes in 3D at true scale right on their table. No apps or sign-up. Plans from S/ 49/month.">
   <!-- Si cambias de dominio, actualiza canonical, og:url, og:image, robots.txt y sitemap.xml. -->
   <link rel="canonical" href="https://platter-web.onrender.com/">
-  <meta property="og:title" content="Platter · Tu carta en Realidad Aumentada">
-  <meta property="og:description" content="Carta digital con platos en 3D a escala real para restaurantes del Perú. Créala desde tu celular, con una foto.">
+  <meta property="og:title" content="Platter · Your Augmented Reality Menu">
+  <meta property="og:description" content="Digital menu with true-scale 3D dishes for restaurants in Peru. Build it from your phone with a single photo.">
   <meta property="og:type" content="website">
-  <meta property="og:locale" content="es_PE">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="es_419">
   <meta property="og:site_name" content="Platter">
   <meta property="og:url" content="https://platter-web.onrender.com/">
   <meta property="og:image" content="https://platter-web.onrender.com/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Platter: tu carta en Realidad Aumentada">
+  <meta property="og:image:alt" content="Platter: your Augmented Reality menu">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#FCF7F1">
   <meta name="color-scheme" content="light dark">
@@ -30,9 +31,9 @@
     "name": "Platter",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Web, Android, iOS",
-    "description": "Carta digital con Realidad Aumentada para restaurantes: platos en 3D a escala real, QR por mesa y filtro de alérgenos.",
+    "description": "Augmented Reality digital menu for restaurants: true-scale 3D dishes, per-table QR codes, and allergen filtering.",
     "url": "https://platter-web.onrender.com/",
-    "inLanguage": "es-PE",
+    "inLanguage": ["en-US", "es-419"],
     "offers": { "@type": "AggregateOffer", "priceCurrency": "PEN", "lowPrice": "49", "highPrice": "129", "offerCount": "3" }
   }
   </script>
@@ -45,32 +46,39 @@
   <script type="module" src="/main.js"></script>
 </head>
 <!--
-  Datos de contacto (editables aquí, sin tocar el JS). Si un dato queda vacío, sus botones se ocultan.
-    data-whatsapp   número con código de país, solo dígitos (ej. 51987654321)
-    data-email      correo comercial
-    data-admin-url  app de gestión del dueño (enlace "Ingresar")
+  Contact details (editable here without touching JS). If empty, corresponding buttons hide automatically.
+    data-whatsapp   phone number with country code, digits only (e.g. 51987654321)
+    data-email      contact email
+    data-admin-url  restaurant owner admin portal ("Sign in" link)
 -->
-<body data-whatsapp="" data-email="" data-admin-url="https://platter-admin.onrender.com">
-  <a class="skip-link" href="#main">Saltar al contenido</a>
+<body data-whatsapp="51987654321" data-email="hola@platter.pe" data-admin-url="https://platter-admin.onrender.com">
+  <a class="skip-link" href="#main" data-i18n="skipLink">Skip to content</a>
 
   <header class="site-header" id="top">
     <div class="container site-header__inner">
-      <a class="logo" href="/" aria-label="Platter, inicio">
+      <a class="logo" href="/" aria-label="Platter, home" data-i18n-aria="logoAria">
         <picture><source srcset="/brand/platter-logo-dark.svg" media="(prefers-color-scheme: dark)"><img class="logo__img" src="/brand/platter-logo.svg" alt="Platter" height="34"></picture>
       </a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Abrir menú">
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      </button>
-      <nav class="site-nav" id="siteNav" aria-label="Principal">
-        <a href="#demo">Demo</a>
-        <a href="#como-funciona">Cómo funciona</a>
-        <a href="#producto">Producto</a>
-        <a href="#beneficios">Beneficios</a>
-        <a href="#planes">Planes</a>
-        <a href="#preguntas">Preguntas</a>
-        <a href="https://platter-admin.onrender.com" data-admin-link>Ingresar</a>
-        <a class="btn btn--primary btn--sm" href="#piloto">Solicitar piloto</a>
+      <nav class="site-nav" id="siteNav" aria-label="Primary navigation" data-i18n-aria="navAria">
+        <a href="#demo" data-i18n="navDemo">Demo</a>
+        <a href="#como-funciona" data-i18n="navHow">How it works</a>
+        <a href="#producto" data-i18n="navProduct">Product</a>
+        <a href="#videos" data-i18n="navVideos">Videos</a>
+        <a href="#beneficios" data-i18n="navBenefits">Benefits</a>
+        <a href="#planes" data-i18n="navPlans">Plans</a>
+        <a href="#preguntas" data-i18n="navFaq">FAQ</a>
+        <a href="https://platter-admin.onrender.com" data-admin-link data-i18n="navSignIn">Sign in</a>
+        <a class="btn btn--primary btn--sm" href="#piloto" data-i18n="navPilot">Request pilot</a>
       </nav>
+      <div class="site-header__actions">
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="langGroupAria">
+          <button type="button" class="lang-switch__btn" data-lang="en_US" aria-pressed="true" aria-label="English">EN</button>
+          <button type="button" class="lang-switch__btn" data-lang="es_419" aria-pressed="false" aria-label="Español">ES</button>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open menu">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -79,124 +87,124 @@
     <section class="hero" aria-labelledby="heroTitle">
       <div class="container hero__grid">
         <div class="hero__copy">
-          <p class="eyebrow">Para restaurantes MYPE del Perú</p>
-          <h1 id="heroTitle">Tu carta en <em>Realidad Aumentada</em>, creada con una foto</h1>
-          <p class="lead">Tus clientes escanean el QR de su mesa y ven los platos en 3D, <strong>a tamaño real, sobre su propia mesa</strong>. Sin instalar apps, sin registrarse. Tú solo tomas una foto: la IA te propone la ficha con ingredientes y alérgenos, y tú la revisas antes de publicar.</p>
+          <p class="eyebrow" data-i18n="heroEyebrow">For SMB restaurants in Peru</p>
+          <h1 id="heroTitle" data-i18n-html="heroTitle">Your <em>Augmented Reality</em> menu, created from a photo</h1>
+          <p class="lead" data-i18n-html="heroLead">Your guests scan the table QR code and see dishes in 3D, <strong>at true scale, right on their table</strong>. No apps to install, no sign-up required. You just snap a photo: AI drafts the dish card with ingredients and allergens, and you review it before publishing.</p>
           <div class="hero__cta">
-            <a class="btn btn--primary btn--lg" href="#piloto">Solicitar piloto gratis</a>
-            <a class="btn btn--ghost btn--lg" href="/m/demo">Ver carta de demostración</a>
+            <a class="btn btn--primary btn--lg" href="#piloto" data-i18n="heroCtaPilot">Request free pilot</a>
+            <a class="btn btn--ghost btn--lg" href="/m/demo" data-i18n="heroCtaDemo">View demo menu</a>
           </div>
           <ul class="hero__points">
-            <li><span aria-hidden="true">✓</span> Lista en minutos, desde tu celular</li>
-            <li><span aria-hidden="true">✓</span> Filtro de alérgenos para tus comensales</li>
-            <li><span aria-hidden="true">✓</span> Desde S/ 49 al mes</li>
+            <li><span aria-hidden="true">✓</span> <span data-i18n="heroPoint1">Ready in minutes, right from your phone</span></li>
+            <li><span aria-hidden="true">✓</span> <span data-i18n="heroPoint2">Allergen filter for your diners</span></li>
+            <li><span aria-hidden="true">✓</span> <span data-i18n="heroPoint3">Starting at S/ 49 per month</span></li>
           </ul>
         </div>
 
         <div class="demo card" id="demo" aria-labelledby="demoTitle">
           <div class="demo__head">
-            <h2 id="demoTitle" class="demo__title">Pruébalo ahora</h2>
+            <h2 id="demoTitle" class="demo__title" data-i18n="demoTitle">Try it now</h2>
             <span class="demo__dims" id="demoDims" aria-live="polite"></span>
           </div>
           <div class="demo__viewer">
             <model-viewer id="demoViewer"
               src="/api/v1/assets/models/lomo-saltado.glb"
-              alt="Modelo 3D de un plato a escala real"
+              alt="True-scale 3D dish model"
               ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor"
               camera-controls touch-action="pan-y" shadow-intensity="1" shadow-softness="0.8"
               camera-orbit="25deg 62deg auto" auto-rotate rotation-per-second="18deg" auto-rotate-delay="1500"
               interaction-prompt="none" loading="eager">
               <button slot="ar-button" class="btn btn--primary demo__ar" type="button">
                 <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zm0 0v9m0 0l8-4.5M12 12l-8-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-                Ver en mi mesa
+                <span data-i18n="demoArBtn">View on my table</span>
               </button>
             </model-viewer>
           </div>
-          <div class="demo__switcher" id="modelSwitcher" role="group" aria-label="Elegir plato de ejemplo"></div>
+          <div class="demo__switcher" id="modelSwitcher" role="group" aria-label="Choose a sample dish" data-i18n-aria="demoSwitcherAria"></div>
           <div class="demo__qr" id="demoQr">
-            <div class="demo__qr-code" id="qrCode" role="img" aria-label="Código QR hacia la carta de demostración"></div>
+            <div class="demo__qr-code" id="qrCode" role="img" aria-label="QR code to the demo menu" data-i18n-aria="demoQrAria"></div>
             <div>
-              <p class="demo__qr-title">Escanea este QR con tu celular</p>
-              <p class="muted small">Abre la carta de demostración y proyecta los platos sobre tu mesa con Realidad Aumentada.</p>
+              <p class="demo__qr-title" data-i18n="demoQrTitle">Scan this QR code with your phone</p>
+              <p class="muted small" data-i18n="demoQrText">Open the demo menu and project dishes onto your table in Augmented Reality.</p>
             </div>
           </div>
-          <p class="demo__note muted small" id="demoNote">Gira el plato con el dedo o el mouse. En celulares compatibles, toca <strong>Ver en mi mesa</strong>.</p>
+          <p class="demo__note muted small" id="demoNote" aria-live="polite" data-i18n-html="demoNoteMobile">Rotate the dish with your finger or mouse. On compatible phones, tap <strong>View on my table</strong>.</p>
         </div>
       </div>
     </section>
 
-    <!-- VENTAJAS -->
-    <section class="trust" aria-label="Ventajas de Platter">
+    <!-- TRUST BAR -->
+    <section class="trust" aria-label="Platter highlights" data-i18n-aria="trustAria">
       <ul class="container trust__inner">
-        <li><span class="trust__icon" aria-hidden="true">📱</span>Sin apps ni registro</li>
-        <li><span class="trust__icon" aria-hidden="true">📐</span>Escala real 1:1</li>
-        <li><span class="trust__icon" aria-hidden="true">🍏</span>iPhone y Android</li>
-        <li><span class="trust__icon" aria-hidden="true">🛡️</span>14 alérgenos declarados</li>
-        <li><span class="trust__icon" aria-hidden="true">🇵🇪</span>Hecho en Lima</li>
+        <li><span class="trust__icon" aria-hidden="true">📱</span><span data-i18n="trust1">No apps or sign-up</span></li>
+        <li><span class="trust__icon" aria-hidden="true">📐</span><span data-i18n="trust2">True 1:1 scale</span></li>
+        <li><span class="trust__icon" aria-hidden="true">🍏</span><span data-i18n="trust3">iPhone &amp; Android</span></li>
+        <li><span class="trust__icon" aria-hidden="true">🛡️</span><span data-i18n="trust4">14 declared allergens</span></li>
+        <li><span class="trust__icon" aria-hidden="true">🇵🇪</span><span data-i18n="trust5">Built in Lima</span></li>
       </ul>
     </section>
 
-    <!-- CÓMO FUNCIONA -->
+    <!-- HOW IT WORKS -->
     <section class="section" id="como-funciona" aria-labelledby="howTitle">
       <div class="container">
-        <p class="eyebrow">Cómo funciona</p>
-        <h2 id="howTitle" class="section__title">De la foto a la mesa en 3 pasos</h2>
+        <p class="eyebrow" data-i18n="howEyebrow">How it works</p>
+        <h2 id="howTitle" class="section__title" data-i18n="howTitle">From photo to table in 3 steps</h2>
         <ol class="steps">
           <li class="step card">
             <span class="step__num" aria-hidden="true">1</span>
             <div class="step__icon" aria-hidden="true">📸</div>
-            <h3>Toma una foto</h3>
-            <p>Fotografía tu plato con el celular, tal como lo sirves. No necesitas fotógrafo ni equipo especial.</p>
+            <h3 data-i18n="step1Title">Snap a photo</h3>
+            <p data-i18n="step1Text">Take a photo of your dish with your phone, just as you serve it. No photographer or special gear needed.</p>
           </li>
           <li class="step card">
             <span class="step__num" aria-hidden="true">2</span>
             <div class="step__icon" aria-hidden="true">✨</div>
-            <h3>La IA arma la ficha</h3>
-            <p>Sugiere nombre, descripción, ingredientes, alérgenos y calorías, y asigna un modelo 3D a escala real. Tú revisas y publicas.</p>
+            <h3 data-i18n="step2Title">AI drafts the dish card</h3>
+            <p data-i18n="step2Text">It suggests a name, description, ingredients, allergens, and calories, and assigns a true-scale 3D model. You review and publish.</p>
           </li>
           <li class="step card">
             <span class="step__num" aria-hidden="true">3</span>
             <div class="step__icon" aria-hidden="true">🔳</div>
-            <h3>QR en cada mesa</h3>
-            <p>Imprime los códigos QR de tus mesas. Tus clientes escanean, filtran alérgenos y ven el plato sobre su mesa.</p>
+            <h3 data-i18n="step3Title">QR on every table</h3>
+            <p data-i18n="step3Text">Print the QR codes for your tables. Guests scan, filter allergens, and view each dish right on their table.</p>
           </li>
         </ol>
       </div>
     </section>
 
-    <!-- PRODUCTO -->
+    <!-- PRODUCT -->
     <section class="section showcase" id="producto" aria-labelledby="showcaseTitle">
       <div class="container">
-        <p class="eyebrow">El producto</p>
-        <h2 id="showcaseTitle" class="section__title">Una carta que se ve. Un panel que se entiende.</h2>
-        <p class="section__lead">Tus clientes exploran la carta desde su celular y proyectan los platos en la mesa. Tú lo gestionas todo desde un panel pensado para el día a día del restaurante.</p>
+        <p class="eyebrow" data-i18n="showcaseEyebrow">The product</p>
+        <h2 id="showcaseTitle" class="section__title" data-i18n="showcaseTitle">A menu you can see. A dashboard that makes sense.</h2>
+        <p class="section__lead" data-i18n="showcaseLead">Your guests explore the menu on their phones and project dishes onto their table. You manage everything from a dashboard built for daily restaurant operations.</p>
         <div class="showcase__grid">
           <figure class="showcase__item showcase__item--panel">
             <div class="device device--laptop">
-              <div class="device__screen"><img src="/assets/showcase-panel.jpg" alt="Panel de Platter: resumen del restaurante con escaneos, vistas en AR y platos estrella" loading="lazy" width="1440" height="900"></div>
+              <div class="device__screen"><img src="/assets/showcase-panel.jpg" alt="Platter dashboard: restaurant overview with QR scans, AR views, and top dishes" data-i18n-alt="showcasePanelAlt" loading="lazy" width="1440" height="900"></div>
               <div class="device__base" aria-hidden="true"></div>
             </div>
             <figcaption>
-              <h3>Panel del restaurante</h3>
+              <h3 data-i18n="showcasePanelTitle">Restaurant dashboard</h3>
               <ul class="checks">
-                <li>Publica platos con una foto y la ficha sugerida por IA</li>
-                <li>Marca “agotado por hoy” con un toque</li>
-                <li>Imprime el QR de cada mesa en PDF</li>
-                <li>Mira qué platos se ven y se piden más</li>
+                <li data-i18n="showcasePanel1">Publish dishes with a photo and AI-suggested details</li>
+                <li data-i18n="showcasePanel2">Mark dishes “sold out for today” in one tap</li>
+                <li data-i18n="showcasePanel3">Print per-table QR codes as PDF</li>
+                <li data-i18n="showcasePanel4">See which dishes get viewed and explored the most</li>
               </ul>
             </figcaption>
           </figure>
           <figure class="showcase__item showcase__item--phone">
             <div class="device device--phone">
               <div class="device__notch" aria-hidden="true"></div>
-              <div class="device__screen"><img src="/assets/showcase-carta.jpg" alt="Carta digital en el celular del comensal con fotos, precios y botón Ver en mi mesa" loading="lazy" width="780" height="1688"></div>
+              <div class="device__screen"><img src="/assets/showcase-carta.jpg" alt="Digital menu on a diner's phone with photos, prices, and View on my table button" data-i18n-alt="showcasePhoneAlt" loading="lazy" width="780" height="1688"></div>
             </div>
             <figcaption>
-              <h3>Carta del comensal</h3>
+              <h3 data-i18n="showcasePhoneTitle">Diner menu</h3>
               <ul class="checks">
-                <li>Se abre al escanear el QR</li>
-                <li>Filtro de alérgenos</li>
-                <li>Platos en 3D sobre la mesa</li>
+                <li data-i18n="showcasePhone1">Opens instantly when scanning the QR code</li>
+                <li data-i18n="showcasePhone2">Allergen filter</li>
+                <li data-i18n="showcasePhone3">3D dishes right on the table</li>
               </ul>
             </figcaption>
           </figure>
@@ -204,65 +212,111 @@
       </div>
     </section>
 
-    <!-- BENEFICIOS / ROI (US02) -->
-    <section class="section section--tinted" id="beneficios" aria-labelledby="benefitsTitle">
+    <!-- VIDEOS: ABOUT THE PRODUCT & ABOUT THE TEAM -->
+    <section class="section section--tinted" id="videos" aria-labelledby="videosTitle">
       <div class="container">
-        <p class="eyebrow">Beneficios</p>
-        <h2 id="benefitsTitle" class="section__title">Que tus clientes vean lo que piden</h2>
+        <p class="eyebrow" data-i18n="videosEyebrow">Videos</p>
+        <h2 id="videosTitle" class="section__title" data-i18n="videosTitle">See Platter and the team behind it</h2>
+        <p class="section__lead" data-i18n="videosLead">Watch a quick walkthrough of how Platter works in a real restaurant and meet the UPC Software Architecture team building it.</p>
+        <div class="videos">
+          <article class="video-card card" aria-labelledby="videoProductTitle">
+            <div class="video-frame" data-youtube-embed data-youtube-id="" data-video-key="product">
+              <div class="video-fallback">
+                <div class="video-fallback__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="currentColor"/></svg>
+                </div>
+                <span class="tag" data-i18n="videoComingSoon">Video coming soon</span>
+                <p class="video-fallback__title" data-i18n="videoProductTitle">About the Product</p>
+                <p class="video-fallback__note" data-i18n="videoProductFallback">Product walkthrough video will be embedded here. Meanwhile, explore our interactive 3D demo above.</p>
+                <a class="btn btn--ghost btn--sm" href="#demo" data-i18n="videoTryDemo">Try interactive demo</a>
+              </div>
+            </div>
+            <div class="video-card__head">
+              <h3 id="videoProductTitle" data-i18n="videoProductTitle">About the Product</h3>
+              <p data-i18n="videoProductDesc">How restaurant owners digitize dishes with AI and how diners preview true-scale 3D portions in WebAR without installing an app.</p>
+            </div>
+          </article>
+
+          <article class="video-card card" aria-labelledby="videoTeamTitle">
+            <div class="video-frame" data-youtube-embed data-youtube-id="" data-video-key="team">
+              <div class="video-fallback">
+                <div class="video-fallback__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="currentColor"/></svg>
+                </div>
+                <span class="tag" data-i18n="videoComingSoon">Video coming soon</span>
+                <p class="video-fallback__title" data-i18n="videoTeamTitle">About the Team</p>
+                <p class="video-fallback__note" data-i18n="videoTeamFallback">Team introduction video will be embedded here. Want to connect with us directly?</p>
+                <a class="btn btn--ghost btn--sm" href="#piloto" data-i18n="videoContactTeam">Contact the team</a>
+              </div>
+            </div>
+            <div class="video-card__head">
+              <h3 id="videoTeamTitle" data-i18n="videoTeamTitle">About the Team</h3>
+              <p data-i18n="videoTeamDesc">Meet the Software Architecture students at Universidad Peruana de Ciencias Aplicadas (UPC) designing and engineering Platter in Lima, Peru.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- BENEFITS / ROI (US02) -->
+    <section class="section" id="beneficios" aria-labelledby="benefitsTitle">
+      <div class="container">
+        <p class="eyebrow" data-i18n="benefitsEyebrow">Benefits</p>
+        <h2 id="benefitsTitle" class="section__title" data-i18n="benefitsTitle">Let your guests see what they order</h2>
         <div class="benefits">
           <article class="benefit card">
             <div class="benefit__icon" aria-hidden="true">🍽️</div>
-            <h3>Platos que se ven antes de pedirse</h3>
-            <p>El comensal ve tamaño y porción reales sobre su mesa: menos dudas, decisiones más rápidas y platos nuevos que se animan a probar.</p>
+            <h3 data-i18n="benefit1Title">Dishes seen before ordering</h3>
+            <p data-i18n="benefit1Text">Diners see true size and portion right on their table: fewer doubts, faster decisions, and more confidence trying new dishes.</p>
           </article>
           <article class="benefit card">
             <div class="benefit__icon" aria-hidden="true">🛡️</div>
-            <h3>Alérgenos claros</h3>
-            <p>Cada plato declara sus alérgenos y notas de cocina. Tus clientes filtran “sin gluten” o “sin mariscos” en un toque.</p>
+            <h3 data-i18n="benefit2Title">Clear allergens</h3>
+            <p data-i18n="benefit2Text">Every dish declares its allergens and kitchen notes. Guests filter “gluten-free” or “shellfish-free” in one tap.</p>
           </article>
           <article class="benefit card">
             <div class="benefit__icon" aria-hidden="true">📱</div>
-            <h3>Sin apps ni registro</h3>
-            <p>Funciona en el navegador del celular. Escanear y ver el plato en tu mesa toma como máximo dos toques.</p>
+            <h3 data-i18n="benefit3Title">No apps or sign-up</h3>
+            <p data-i18n="benefit3Text">Runs right in the phone browser. Going from scanning the QR code to viewing a dish on the table takes at most two taps.</p>
           </article>
           <article class="benefit card">
             <div class="benefit__icon" aria-hidden="true">📊</div>
-            <h3>Datos para decidir</h3>
-            <p>Conoce qué platos se miran más, cuántas veces se usa la Realidad Aumentada y qué mesas escanean más.</p>
+            <h3 data-i18n="benefit4Title">Data to guide decisions</h3>
+            <p data-i18n="benefit4Text">See which dishes attract the most views, how often Augmented Reality is launched, and which tables scan most.</p>
           </article>
         </div>
 
         <div class="roi card" aria-labelledby="roiTitle">
           <div class="roi__head">
-            <h3 id="roiTitle">Lo que buscamos comprobar en el piloto</h3>
-            <span class="tag">Hipótesis del proyecto · no son resultados</span>
+            <h3 id="roiTitle" data-i18n="roiTitle">What we aim to validate in the pilot</h3>
+            <span class="tag" data-i18n="roiTag">Project hypotheses · not results</span>
           </div>
           <dl class="roi__stats">
-            <div><dt>hasta 2–3×</dt><dd>más conversión en platos vistos en AR frente a solo foto <span class="muted">(hipótesis del piloto)</span></dd></div>
-            <div><dt>≤ 2 toques</dt><dd>desde escanear el QR hasta ver el plato en la mesa <span class="muted">(meta de diseño)</span></dd></div>
-            <div><dt>&lt; 10 min</dt><dd>para publicar un plato con foto + IA <span class="muted">(meta del piloto)</span></dd></div>
+            <div><dt data-i18n="roiStat1Val">up to 2–3×</dt><dd data-i18n-html="roiStat1Text">higher conversion on dishes viewed in AR vs. photo only <span class="muted">(pilot hypothesis)</span></dd></div>
+            <div><dt data-i18n="roiStat2Val">≤ 2 taps</dt><dd data-i18n-html="roiStat2Text">from scanning the QR code to viewing the dish on the table <span class="muted">(design target)</span></dd></div>
+            <div><dt data-i18n="roiStat3Val">&lt; 10 min</dt><dd data-i18n-html="roiStat3Text">to publish a dish using photo + AI <span class="muted">(pilot target)</span></dd></div>
           </dl>
-          <p class="muted small">Son metas, no resultados: las mediremos con los restaurantes del piloto y publicaremos lo que encontremos.</p>
+          <p class="muted small" data-i18n="roiNote">These are goals, not proven results: we will measure them with pilot restaurants and publish our findings.</p>
         </div>
       </div>
     </section>
 
-    <!-- PLANES (US03) -->
-    <section class="section" id="planes" aria-labelledby="plansTitle">
+    <!-- PLANS (US03) -->
+    <section class="section section--tinted" id="planes" aria-labelledby="plansTitle">
       <div class="container">
-        <p class="eyebrow">Planes</p>
-        <h2 id="plansTitle" class="section__title">Precios simples, en soles</h2>
-        <p class="section__lead">Sin permanencia. Todos los planes incluyen carta en Realidad Aumentada, códigos QR por mesa y filtro de alérgenos.</p>
+        <p class="eyebrow" data-i18n="plansEyebrow">Plans</p>
+        <h2 id="plansTitle" class="section__title" data-i18n="plansTitle">Simple pricing, in Peruvian soles</h2>
+        <p class="section__lead" data-i18n="plansLead">No lock-in. Every plan includes an Augmented Reality menu, per-table QR codes, and allergen filtering.</p>
         <div class="plans" id="plansGrid" aria-live="polite"></div>
 
         <div class="calc card" aria-labelledby="calcTitle">
           <div class="calc__form">
-            <h3 id="calcTitle">¿Qué plan te conviene?</h3>
-            <label for="calcTables">¿Cuántas mesas tiene tu local?</label>
+            <h3 id="calcTitle" data-i18n="calcTitle">Which plan fits your restaurant?</h3>
+            <label for="calcTables" data-i18n="calcLabel">How many tables do you have?</label>
             <div class="calc__input">
-              <button type="button" class="icon-btn" data-step="-1" aria-label="Quitar una mesa">−</button>
+              <button type="button" class="icon-btn" data-step="-1" aria-label="Remove one table" data-i18n-aria="calcMinusAria">−</button>
               <input id="calcTables" type="number" inputmode="numeric" min="1" max="500" value="12" aria-describedby="calcResult">
-              <button type="button" class="icon-btn" data-step="1" aria-label="Agregar una mesa">+</button>
+              <button type="button" class="icon-btn" data-step="1" aria-label="Add one table" data-i18n-aria="calcPlusAria">+</button>
             </div>
           </div>
           <div class="calc__result" id="calcResult" aria-live="polite"></div>
@@ -270,59 +324,59 @@
       </div>
     </section>
 
-    <!-- PILOTO (US04) -->
+    <!-- PILOT (US04) -->
     <section class="section section--dark" id="piloto" aria-labelledby="pilotTitle">
       <div class="container pilot">
         <div class="pilot__copy">
-          <p class="eyebrow eyebrow--light">Piloto gratuito</p>
-          <h2 id="pilotTitle" class="section__title">Prueba Platter en tu restaurante</h2>
-          <p>Déjanos tus datos y te enviaremos el acceso para crear tu carta en Realidad Aumentada. Te acompañamos en la configuración de tus mesas y tus primeros platos.</p>
+          <p class="eyebrow eyebrow--light" data-i18n="pilotEyebrow">Free pilot</p>
+          <h2 id="pilotTitle" class="section__title" data-i18n="pilotTitle">Try Platter in your restaurant</h2>
+          <p data-i18n="pilotLead">Leave your details and we’ll send you access to build your Augmented Reality menu. We’ll help you set up your tables and your first dishes.</p>
           <ul class="pilot__list">
-            <li>Sin tarjeta de crédito</li>
-            <li>Te ayudamos a configurar tus mesas y QR</li>
-            <li>Tus datos solo se usan para contactarte</li>
+            <li data-i18n="pilotList1">No credit card required</li>
+            <li data-i18n="pilotList2">Hands-on help setting up your tables and QR codes</li>
+            <li data-i18n="pilotList3">Your details are only used to contact you</li>
           </ul>
-          <p class="pilot__alt" data-contact="whatsapp" hidden>¿Prefieres conversar? <a href="#" data-whatsapp-link data-wa-text="Hola, quiero saber más sobre Platter para mi restaurante.">Escríbenos por WhatsApp</a></p>
+          <p class="pilot__alt" data-contact="whatsapp" hidden><span data-i18n="pilotWaPrefix">Prefer to chat?</span> <a href="#" data-whatsapp-link data-wa-text="Hi! I would like to learn more about Platter for my restaurant." data-i18n="pilotWaLink">Message us on WhatsApp</a></p>
         </div>
         <form class="pilot__form card" id="leadForm" novalidate>
           <div class="field">
-            <label for="restaurantName">Nombre del restaurante</label>
-            <input id="restaurantName" name="restaurantName" type="text" autocomplete="organization" required maxlength="120" aria-describedby="restaurantName-err">
+            <label for="restaurantName" data-i18n="fieldRestaurant">Restaurant name</label>
+            <input id="restaurantName" name="restaurantName" type="text" autocomplete="organization" required maxlength="120" placeholder="e.g. La Marisquería" data-i18n-placeholder="phRestaurant" aria-describedby="restaurantName-err">
             <p class="field__error" id="restaurantName-err" aria-live="polite"></p>
           </div>
           <div class="field">
-            <label for="contactName">Tu nombre</label>
-            <input id="contactName" name="contactName" type="text" autocomplete="name" required maxlength="120" aria-describedby="contactName-err">
+            <label for="contactName" data-i18n="fieldContact">Your name</label>
+            <input id="contactName" name="contactName" type="text" autocomplete="name" required maxlength="120" placeholder="e.g. María Quispe" data-i18n-placeholder="phContact" aria-describedby="contactName-err">
             <p class="field__error" id="contactName-err" aria-live="polite"></p>
           </div>
           <div class="field-row">
             <div class="field">
-              <label for="email">Correo electrónico</label>
-              <input id="email" name="email" type="email" autocomplete="email" required maxlength="160" aria-describedby="email-err">
+              <label for="email" data-i18n="fieldEmail">Email address</label>
+              <input id="email" name="email" type="email" autocomplete="email" required maxlength="160" placeholder="you@restaurant.pe" data-i18n-placeholder="phEmail" aria-describedby="email-err">
               <p class="field__error" id="email-err" aria-live="polite"></p>
             </div>
             <div class="field">
-              <label for="phone">Celular / WhatsApp</label>
-              <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="987 654 321" maxlength="20" aria-describedby="phone-err">
+              <label for="phone" data-i18n="fieldPhone">Phone / WhatsApp</label>
+              <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="987 654 321" data-i18n-placeholder="phPhone" maxlength="20" aria-describedby="phone-err">
               <p class="field__error" id="phone-err" aria-live="polite"></p>
             </div>
           </div>
           <div class="field">
-            <label for="tables">Número de mesas</label>
-            <input id="tables" name="tables" type="number" inputmode="numeric" min="1" max="500" required aria-describedby="tables-err">
+            <label for="tables" data-i18n="fieldTables">Number of tables</label>
+            <input id="tables" name="tables" type="number" inputmode="numeric" min="1" max="500" required placeholder="12" data-i18n-placeholder="phTables" aria-describedby="tables-err">
             <p class="field__error" id="tables-err" aria-live="polite"></p>
           </div>
           <div class="field field--check">
             <label class="check">
               <input id="consent" name="consent" type="checkbox" required aria-describedby="consent-err">
-              <span>Acepto que Platter use estos datos solo para contactarme sobre el piloto.</span>
+              <span data-i18n-html="fieldConsent">I agree that Platter may use these details only to contact me about the pilot, in accordance with the <a href="/terminos.html">Terms of Service</a> and <a href="/privacidad.html">Privacy Policy</a>.</span>
             </label>
             <p class="field__error" id="consent-err" aria-live="polite"></p>
           </div>
-          <p class="form__error" id="formError" role="alert"></p>
-          <button class="btn btn--primary btn--lg btn--block" type="submit" id="leadSubmit">Solicitar mi piloto</button>
-          <p class="muted small">No vendemos ni compartimos tus datos con terceros para publicidad.</p>
-          <div class="form__success" id="leadSuccess" role="status" tabindex="-1" hidden></div>
+          <p class="form__error" id="formError" role="alert" aria-live="assertive"></p>
+          <button class="btn btn--primary btn--lg btn--block" type="submit" id="leadSubmit" data-i18n="leadSubmit">Request my pilot</button>
+          <p class="muted small" data-i18n="leadPrivacyNote">We never sell or share your data with third parties for advertising.</p>
+          <div class="form__success" id="leadSuccess" role="status" aria-live="polite" tabindex="-1" hidden></div>
         </form>
       </div>
     </section>
@@ -330,43 +384,43 @@
     <!-- FAQ -->
     <section class="section" id="preguntas" aria-labelledby="faqTitle">
       <div class="container container--narrow">
-        <p class="eyebrow">Preguntas frecuentes</p>
-        <h2 id="faqTitle" class="section__title">Antes de empezar</h2>
+        <p class="eyebrow" data-i18n="faqEyebrow">Frequently asked questions</p>
+        <h2 id="faqTitle" class="section__title" data-i18n="faqTitle">Before getting started</h2>
         <details class="faq">
-          <summary>¿Mis clientes tienen que instalar una aplicación?</summary>
-          <p>No. Escanean el QR con la cámara del celular y la carta se abre en el navegador. Si su celular no es compatible con Realidad Aumentada, igual pueden girar y acercar el plato en 3D.</p>
+          <summary aria-expanded="false" data-i18n="faq1Q">Do my guests have to install an app?</summary>
+          <p data-i18n="faq1A">No. They scan the QR code with their phone camera and the menu opens right in the browser. If their phone does not support Augmented Reality, they can still rotate and zoom the dish in 3D.</p>
         </details>
         <details class="faq">
-          <summary>¿Funciona en iPhone y en Android?</summary>
-          <p>Sí. La carta se abre en cualquier celular con navegador. La Realidad Aumentada usa la tecnología del propio teléfono: Quick Look en iPhone y Scene Viewer o WebXR en Android. En equipos sin soporte, el plato se ve en 3D en la pantalla.</p>
+          <summary aria-expanded="false" data-i18n="faq2Q">Does it work on both iPhone and Android?</summary>
+          <p data-i18n="faq2A">Yes. The menu opens on any smartphone browser. Augmented Reality uses the phone’s built-in engine: Quick Look on iPhone and Scene Viewer or WebXR on Android. On unsupported devices, the dish is shown in interactive 3D on screen.</p>
         </details>
         <details class="faq">
-          <summary>¿Necesito modelar mis platos en 3D?</summary>
-          <p>No. Tomas una foto, la IA sugiere la ficha y Platter asigna un modelo 3D a escala real (por ejemplo, un plato de 27 cm se ve de 27 cm en la mesa).</p>
+          <summary aria-expanded="false" data-i18n="faq3Q">Do I need to 3D-model my own dishes?</summary>
+          <p data-i18n="faq3A">No. You take a photo, AI drafts the dish card, and Platter assigns a true-scale 3D model (for example, a 27 cm plate appears 27 cm wide on the table).</p>
         </details>
         <details class="faq">
-          <summary>¿El modelo 3D es idéntico a mi plato?</summary>
-          <p>Hoy usamos modelos 3D referenciales de nuestra biblioteca, calibrados al tamaño real de cada tipo de plato, y la carta lo indica así a tus clientes. La foto que subes se muestra junto al modelo. Estamos sumando modelos personalizados de cada plato para los restaurantes que lo necesiten.</p>
+          <summary aria-expanded="false" data-i18n="faq4Q">Is the 3D model identical to my dish?</summary>
+          <p data-i18n="faq4A">Today we use reference 3D models from our library, calibrated to the true size of each dish type, and the menu clearly tells guests this. Your uploaded photo appears alongside the model. We are adding custom 3D models for restaurants that need them.</p>
         </details>
         <details class="faq">
-          <summary>¿Quién es responsable de la información de alérgenos?</summary>
-          <p>El restaurante. La IA solo propone ingredientes y alérgenos probables a partir de la foto: tú los revisas y confirmas antes de publicar, porque conoces tus recetas y tu cocina. La carta recuerda a los comensales con alergias severas que lo confirmen con el personal.</p>
+          <summary aria-expanded="false" data-i18n="faq5Q">Who is responsible for allergen information?</summary>
+          <p data-i18n="faq5A">The restaurant. AI only proposes likely ingredients and allergens from the photo: you review and confirm them before publishing, because you know your recipes and kitchen. The menu reminds diners with severe allergies to confirm with staff.</p>
         </details>
         <details class="faq">
-          <summary>¿Puedo marcar un plato como agotado?</summary>
-          <p>Sí, con un toque desde tu panel. El plato se muestra como “Agotado por hoy” hasta que lo vuelvas a activar.</p>
+          <summary aria-expanded="false" data-i18n="faq6Q">Can I mark a dish as sold out?</summary>
+          <p data-i18n="faq6A">Yes, in one tap from your dashboard. The dish displays as “Sold out for today” until you re-enable it.</p>
         </details>
         <details class="faq">
-          <summary>¿Qué necesito para empezar?</summary>
-          <p>Un celular o computadora con internet y las fotos de tus platos. Nosotros te ayudamos a crear tus mesas e imprimir los códigos QR: la plantilla en PDF sale lista para la imprenta.</p>
+          <summary aria-expanded="false" data-i18n="faq7Q">What do I need to get started?</summary>
+          <p data-i18n="faq7A">A phone or computer with internet access and photos of your dishes. We help you create your tables and print QR codes: the PDF template comes print-ready.</p>
         </details>
         <details class="faq">
-          <summary>¿Cuánto cuesta y hay permanencia?</summary>
-          <p>El piloto es gratis y no pide tarjeta. Después eliges el plan según tus mesas y platos, desde S/ 49 al mes. Puedes subir o bajar de plan cuando quieras: no hay permanencia mínima.</p>
+          <summary aria-expanded="false" data-i18n="faq8Q">How much does it cost and is there a minimum contract?</summary>
+          <p data-i18n="faq8A">The pilot is free and requires no credit card. Afterward, choose the plan that fits your tables and dishes starting at S/ 49/month. Upgrade, downgrade, or cancel anytime with no minimum term.</p>
         </details>
         <details class="faq">
-          <summary>¿Qué datos guardan de mis clientes?</summary>
-          <p>Ninguno personal. Tus comensales no se registran: solo contamos de forma anónima qué platos se miran y cuántas veces se usa la Realidad Aumentada, para mostrarte tus estadísticas.</p>
+          <summary aria-expanded="false" data-i18n="faq9Q">What data do you store about my diners?</summary>
+          <p data-i18n="faq9A">No personal data. Diners never sign up: we only count anonymous dish views and Augmented Reality launches to show you your restaurant analytics.</p>
         </details>
       </div>
     </section>
@@ -375,31 +429,34 @@
   <footer class="site-footer">
     <div class="container site-footer__inner">
       <div>
-        <a class="logo logo--footer" href="#top">
+        <a class="logo logo--footer" href="#top" aria-label="Platter, back to top" data-i18n-aria="logoTopAria">
           <picture><source srcset="/brand/platter-logo-dark.svg" media="(prefers-color-scheme: dark)"><img class="logo__img" src="/brand/platter-logo.svg" alt="Platter" height="30"></picture>
         </a>
-        <p class="muted small">Cartas digitales con Realidad Aumentada para restaurantes del Perú. Hecho en Lima.</p>
+        <p class="muted small" data-i18n="footerTagline">Augmented Reality digital menus for restaurants in Peru. Built in Lima.</p>
         <ul class="site-footer__contact">
-          <li data-contact="whatsapp" hidden><a href="#" data-whatsapp-link data-wa-text="Hola, quiero saber más sobre Platter para mi restaurante.">WhatsApp <span data-whatsapp-label></span></a></li>
+          <li data-contact="whatsapp" hidden><a href="#" data-whatsapp-link data-wa-text="Hi! I would like to learn more about Platter for my restaurant.">WhatsApp <span data-whatsapp-label></span></a></li>
           <li data-contact="email" hidden><a href="#" data-email-link><span data-email-label></span></a></li>
         </ul>
       </div>
-      <nav aria-label="Producto" class="site-footer__nav">
-        <a href="/m/demo">Carta demo</a>
-        <a href="#planes">Planes</a>
-        <a href="#piloto">Solicitar piloto</a>
-        <a href="https://platter-admin.onrender.com" data-admin-link>Ingresar a mi panel</a>
+      <nav aria-label="Product" data-i18n-aria="footerProductAria" class="site-footer__nav">
+        <a href="/m/demo" data-i18n="footerDemo">Demo menu</a>
+        <a href="#planes" data-i18n="navPlans">Plans</a>
+        <a href="#piloto" data-i18n="navPilot">Request pilot</a>
+        <a href="https://platter-admin.onrender.com" data-admin-link data-i18n="footerAdmin">Sign in to dashboard</a>
       </nav>
-      <nav aria-label="Más" class="site-footer__nav">
-        <a href="#como-funciona">Cómo funciona</a>
-        <a href="#beneficios">Beneficios</a>
-        <a href="#preguntas">Preguntas frecuentes</a>
+      <nav aria-label="Resources & legal" data-i18n-aria="footerMoreAria" class="site-footer__nav">
+        <a href="#como-funciona" data-i18n="navHow">How it works</a>
+        <a href="#videos" data-i18n="navVideos">Videos</a>
+        <a href="#beneficios" data-i18n="navBenefits">Benefits</a>
+        <a href="#preguntas" data-i18n="footerFaq">Frequently asked questions</a>
+        <a href="/terminos.html" data-i18n="footerTerms">Terms of Service</a>
+        <a href="/privacidad.html" data-i18n="footerPrivacy">Privacy Policy</a>
       </nav>
-      <p class="muted small site-footer__copy">© <span id="year">2026</span> Platter. Las cifras de beneficios son metas del piloto, no resultados.</p>
+      <p class="muted small site-footer__copy">© <span id="year">2026</span> Platter. <span data-i18n="footerCopy">Benefit figures are pilot targets, not guaranteed results.</span></p>
     </div>
   </footer>
 
-  <a class="wa-float" href="#" data-whatsapp-link data-contact="whatsapp" data-wa-text="Hola, quiero saber más sobre Platter para mi restaurante." aria-label="Escríbenos por WhatsApp" hidden>
+  <a class="wa-float" href="#" data-whatsapp-link data-contact="whatsapp" data-wa-text="Hi! I would like to learn more about Platter for my restaurant." aria-label="Message us on WhatsApp" data-i18n-aria="waFloatAria" hidden>
     <svg aria-hidden="true" viewBox="0 0 32 32" width="28" height="28"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.6 14.6 0 0 0 5.6 5c2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.2-1.5s.3-1.4.2-1.5-.3-.2-.6-.4z"/></svg>
   </a>
 </body>

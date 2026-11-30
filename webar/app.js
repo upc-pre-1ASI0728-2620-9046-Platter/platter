@@ -1,8 +1,10 @@
-// Platter · Carta del comensal con Realidad Aumentada (US13–US17).
-// SPA sin build. Rutas: /m/{token} · /m/?t={token} · /m/demo
+// Platter · Diner menu with Augmented Reality (US13–US17).
+// SPA without build step. Routes: /m/{token} · /m/?t={token} · /m/demo
 const API = '/api/v1';
 const MODEL_VIEWER_URL = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.3.1/dist/model-viewer.min.js';
-const AUTO_AR_WINDOW_MS = 4500; // ventana de "activación de usuario" tras el toque 1
+const AUTO_AR_WINDOW_MS = 4500; // user-activation window after tap 1
+const LANG_KEY = 'platter.lang';
+const DEFAULT_LANG = 'en_US';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const el = {
@@ -29,15 +31,186 @@ const state = {
   allergens: [],
   allergenMap: new Map(),
   excluded: new Set(),
+  openDishId: null,
+  screenState: null, // 'invalidQr' | 'network' | 'menu'
 };
 
 // ---------------------------------------------------------------------------
-// Utilidades
+// i18n (en_US default + es_419)
+const langStore = {
+  get() {
+    try {
+      const v = localStorage.getItem(LANG_KEY);
+      return v === 'es_419' || v === 'en_US' ? v : DEFAULT_LANG;
+    } catch { return DEFAULT_LANG; }
+  },
+  set(v) {
+    try { localStorage.setItem(LANG_KEY, v); } catch { /* private mode */ }
+  },
+};
+
+const ALLERGEN_LABELS = {
+  en_US: {
+    GLUTEN: 'Gluten', CRUSTACEANS: 'Crustaceans', MOLLUSCS: 'Molluscs', FISH: 'Fish', EGGS: 'Eggs', MILK: 'Dairy',
+    PEANUTS: 'Peanuts', TREE_NUTS: 'Tree nuts', SOY: 'Soy', SESAME: 'Sesame', CELERY: 'Celery', MUSTARD: 'Mustard',
+    SULPHITES: 'Sulphites', LUPIN: 'Lupin',
+  },
+  es_419: {
+    GLUTEN: 'Gluten', CRUSTACEANS: 'Crustáceos', MOLLUSCS: 'Moluscos', FISH: 'Pescado', EGGS: 'Huevo', MILK: 'Lácteos',
+    PEANUTS: 'Maní', TREE_NUTS: 'Frutos secos', SOY: 'Soya', SESAME: 'Ajonjolí', CELERY: 'Apio', MUSTARD: 'Mostaza',
+    SULPHITES: 'Sulfitos', LUPIN: 'Altramuz',
+  },
+};
+
+const I18N = {
+  en_US: {
+    htmlLang: 'en-US',
+    pageTitleDefault: 'Digital menu · Platter',
+    pageTitleRest: (name) => `${name} · Menu`,
+    metaDesc: 'Explore the restaurant menu and project dishes onto your table in Augmented Reality. No apps or sign-up.',
+    skipLink: 'Skip to menu',
+    langGroupAria: 'Language',
+    filterLong: 'Filter ',
+    filterShort: 'allergens',
+    catNavAria: 'Menu categories',
+    loadingMenu: 'Loading menu…',
+    footerBrandPrefix: 'Digital menu powered by',
+    footerRef: '3D dish models are reference representations.',
+    footerLegalAria: 'Legal',
+    footerTerms: 'Terms of Service',
+    footerPrivacy: 'Privacy Policy',
+    filterTitle: 'Filter allergens',
+    closeFilterAria: 'Close filter',
+    filterDesc: 'We will hide dishes containing any allergen you select.',
+    filterLegend: 'Allergens to avoid',
+    filterFineprint: 'Allergen information is provided by the restaurant. If you have a severe allergy, please confirm with staff.',
+    clearFilters: 'Clear filters',
+    applyFilters: 'Apply',
+    filterBtnAria: (n) => (n ? `Filter allergens (${n} active)` : 'Filter allergens'),
+    hidingWith: 'Hiding dishes with:',
+    removeFilterAria: (label) => `Remove filter ${label}`,
+    withoutPrefix: (label) => `No ${label.toLowerCase()}`,
+    offlineTitle: 'No connection',
+    offlineText: 'Check your internet connection and try again.',
+    loadErrTitle: 'Could not load the menu',
+    loadErrText: 'A temporary error occurred. Please try again in a few seconds.',
+    retry: 'Retry',
+    invalidQrTitle: 'Invalid QR code',
+    invalidQrText: 'We could not find this table. Scan your table QR code again or ask restaurant staff for help.',
+    viewDemoMenu: 'View a demo menu',
+    inactiveTableTitle: 'This table is not active.',
+    inactiveTableText: 'You can still browse the general restaurant menu; please check with staff to place your order.',
+    soldOut: 'Sold out for today',
+    vegan: '🌱 Vegan',
+    vegetarian: '🥗 Vegetarian',
+    containsAria: (list) => `Contains: ${list}`,
+    viewOnTableAria: (name) => `View ${name} on my table in Augmented Reality`,
+    viewOnTable: 'View on my table',
+    viewDetail: 'View details',
+    noFilterMatchesTitle: 'No dishes match these filters',
+    noFilterMatchesText: 'No dishes match all selected allergen filters. Try removing one.',
+    emptyMenuTitle: 'The menu is still empty',
+    emptyMenuText: 'This restaurant has not published any dishes yet. Please check with staff.',
+    dimsRound: (diam, h) => `Approx. Ø ${diam} cm · height ${h} cm`,
+    dimsRect: (w, d, h) => `Approx. ${w} × ${d} cm · height ${h} cm`,
+    modelAlt: (name) => `True-scale 3D model of ${name}`,
+    photoAlt: (name) => `Photo of ${name}`,
+    arBtnFull: 'View on my table (Augmented Reality)',
+    arHintSoldOut: 'Sold out for today: Augmented Reality is unavailable for this dish.',
+    arHintReady: 'True 1:1 scale. Point your camera at your table and move it slowly until the dish appears.',
+    arViewerErr: 'Could not load the 3D viewer. Check your connection.',
+    arModelErr: 'Could not load the 3D model for this dish.',
+    arUnsupported: 'Your device does not support AR: rotate and zoom the dish in 3D.',
+    closeDetailAria: 'Close details',
+    allergensHeading: 'Allergens',
+    noDeclaredAllergens: '✓ No declared allergens',
+    askStaff: 'Ask restaurant staff.',
+    kitchenNotesHeading: 'Cross-contamination & kitchen notes',
+    ingredientsHeading: 'Ingredients',
+    caloriesHeading: 'Calories',
+    caloriesEstimate: '(approximate estimate)',
+    modelRefFineprint: 'The 3D model is a true-scale reference representation of the dish.',
+  },
+  es_419: {
+    htmlLang: 'es-419',
+    pageTitleDefault: 'Carta digital · Platter',
+    pageTitleRest: (name) => `${name} · Carta`,
+    metaDesc: 'Mira la carta del restaurante y proyecta los platos en tu mesa con Realidad Aumentada. Sin apps ni registro.',
+    skipLink: 'Saltar al menú',
+    langGroupAria: 'Idioma',
+    filterLong: 'Filtrar ',
+    filterShort: 'alérgenos',
+    catNavAria: 'Categorías de la carta',
+    loadingMenu: 'Cargando la carta…',
+    footerBrandPrefix: 'Carta digital con',
+    footerRef: 'Las imágenes 3D son referenciales.',
+    footerLegalAria: 'Legal',
+    footerTerms: 'Términos y condiciones',
+    footerPrivacy: 'Política de privacidad',
+    filterTitle: 'Filtrar alérgenos',
+    closeFilterAria: 'Cerrar filtro',
+    filterDesc: 'Ocultaremos los platos que contienen los alérgenos que marques.',
+    filterLegend: 'Alérgenos a evitar',
+    filterFineprint: 'La información de alérgenos la declara el restaurante. Si tienes una alergia severa, confírmalo con el personal.',
+    clearFilters: 'Quitar filtros',
+    applyFilters: 'Aplicar',
+    filterBtnAria: (n) => (n ? `Filtrar alérgenos (${n} activos)` : 'Filtrar alérgenos'),
+    hidingWith: 'Ocultando platos con:',
+    removeFilterAria: (label) => `Quitar filtro ${label}`,
+    withoutPrefix: (label) => (/^sin\b/i.test(label) ? label : `Sin ${label.charAt(0).toLowerCase()}${label.slice(1)}`),
+    offlineTitle: 'Sin conexión',
+    offlineText: 'Revisa tu conexión a internet e inténtalo de nuevo.',
+    loadErrTitle: 'No pudimos cargar la carta',
+    loadErrText: 'Ocurrió un problema temporal. Vuelve a intentarlo en unos segundos.',
+    retry: 'Reintentar',
+    invalidQrTitle: 'Código QR no válido',
+    invalidQrText: 'No encontramos esta mesa. Vuelve a escanear el código de tu mesa o pide ayuda al personal del restaurante.',
+    viewDemoMenu: 'Ver una carta de demostración',
+    inactiveTableTitle: 'Esta mesa no está activa.',
+    inactiveTableText: 'Igual puedes ver la carta general del restaurante; consulta con el personal para hacer tu pedido.',
+    soldOut: 'Agotado por hoy',
+    vegan: '🌱 Vegano',
+    vegetarian: '🥗 Vegetariano',
+    containsAria: (list) => `Contiene: ${list}`,
+    viewOnTableAria: (name) => `Ver ${name} en mi mesa con realidad aumentada`,
+    viewOnTable: 'Ver en mi mesa',
+    viewDetail: 'Ver detalle',
+    noFilterMatchesTitle: 'No hay platos con esos filtros',
+    noFilterMatchesText: 'Ningún plato cumple todos los filtros de alérgenos elegidos. Prueba quitando alguno.',
+    emptyMenuTitle: 'La carta aún está vacía',
+    emptyMenuText: 'Este restaurante todavía no ha publicado platos. Consulta con el personal.',
+    dimsRound: (diam, h) => `Diámetro aprox. ${diam} cm · alto ${h} cm`,
+    dimsRect: (w, d, h) => `Aprox. ${w} × ${d} cm · alto ${h} cm`,
+    modelAlt: (name) => `Modelo 3D de ${name} a escala real`,
+    photoAlt: (name) => `Foto de ${name}`,
+    arBtnFull: 'Ver en mi mesa (Realidad Aumentada)',
+    arHintSoldOut: 'Agotado por hoy: la Realidad Aumentada no está disponible para este plato.',
+    arHintReady: 'Escala real 1:1. Apunta la cámara a tu mesa y muévela despacio hasta que aparezca el plato.',
+    arViewerErr: 'No se pudo cargar el visor 3D. Revisa tu conexión.',
+    arModelErr: 'No se pudo cargar el modelo 3D de este plato.',
+    arUnsupported: 'Tu dispositivo no soporta AR: gira y acerca el plato en 3D.',
+    closeDetailAria: 'Cerrar detalle',
+    allergensHeading: 'Alérgenos',
+    noDeclaredAllergens: '✓ Sin alérgenos declarados',
+    askStaff: 'Consulta con el personal.',
+    kitchenNotesHeading: 'Contaminación cruzada y notas de cocina',
+    ingredientsHeading: 'Ingredientes',
+    caloriesHeading: 'Calorías',
+    caloriesEstimate: '(estimación orientativa)',
+    modelRefFineprint: 'El modelo 3D es una representación referencial del plato a tamaño real.',
+  },
+};
+
+let currentLang = langStore.get();
+const t = (key) => I18N[currentLang]?.[key] ?? I18N[DEFAULT_LANG][key] ?? key;
+
+// ---------------------------------------------------------------------------
+// Utilities
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const money = (n) => `S/ ${Number(n || 0).toFixed(2)}`;
 const store = {
   get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
-  set(k, v) { try { sessionStorage.setItem(k, v); } catch { /* modo privado */ } },
+  set(k, v) { try { sessionStorage.setItem(k, v); } catch { /* private mode */ } },
 };
 
 class ApiError extends Error {
@@ -54,25 +227,25 @@ async function api(path, opts = {}) {
   try {
     res = await fetch(API + path, { headers: { Accept: 'application/json', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) }, ...opts });
   } catch {
-    throw new ApiError(0, { code: 'NETWORK', message: 'Sin conexión' });
+    throw new ApiError(0, { code: 'NETWORK', message: t('offlineTitle') });
   }
   const text = await res.text();
   let body = null;
-  try { body = text ? JSON.parse(text) : null; } catch { /* no JSON */ }
+  try { body = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
   if (!res.ok) throw new ApiError(res.status, body);
   return body;
 }
 
-/** Envía un evento de analítica sin bloquear la UI (sendBeacon si es posible). */
+/** Sends analytics event without blocking UI (uses sendBeacon when available). */
 function track(type, extra = {}) {
   const payload = { type, ...(state.table ? { tableToken: state.token } : {}), ...extra };
   try {
     const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
     if (navigator.sendBeacon && navigator.sendBeacon(`${API}/public/events`, blob)) return;
-  } catch { /* sigue con fetch */ }
+  } catch { /* fallback to fetch */ }
   try {
     fetch(`${API}/public/events`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true }).catch(() => {});
-  } catch { /* nunca romper la UI por analítica */ }
+  } catch { /* never break UI for analytics */ }
 }
 
 function readToken() {
@@ -83,29 +256,25 @@ function readToken() {
   return null;
 }
 
-// Iconos por código (respaldo si el API no envía un icono utilizable).
 const FALLBACK_ICON = {
   GLUTEN: '🌾', CRUSTACEANS: '🦐', MOLLUSCS: '🦑', FISH: '🐟', EGGS: '🥚', MILK: '🥛', PEANUTS: '🥜',
   TREE_NUTS: '🌰', SOY: '🫘', SESAME: '⚪', CELERY: '🥬', MUSTARD: '🟡', SULPHITES: '🍷', LUPIN: '🌼',
 };
-const FALLBACK_LABEL = {
-  GLUTEN: 'Gluten', CRUSTACEANS: 'Crustáceos', MOLLUSCS: 'Moluscos', FISH: 'Pescado', EGGS: 'Huevo', MILK: 'Lácteos',
-  PEANUTS: 'Maní', TREE_NUTS: 'Frutos secos', SOY: 'Soya', SESAME: 'Ajonjolí', CELERY: 'Apio', MUSTARD: 'Mostaza',
-  SULPHITES: 'Sulfitos', LUPIN: 'Altramuz',
-};
 function allergenInfo(code) {
   const a = state.allergenMap.get(code);
-  return { code, label: a?.label || FALLBACK_LABEL[code] || code, icon: a?.icon || FALLBACK_ICON[code] || '⚠️' };
+  const localized = ALLERGEN_LABELS[currentLang]?.[code];
+  const label = currentLang === 'en_US' ? (localized || a?.label || code) : (a?.label || localized || code);
+  return { code, label, icon: a?.icon || FALLBACK_ICON[code] || '⚠️' };
 }
-function iconHtml(icon, label) {
+function iconHtml(icon) {
   if (/^(\/|https?:)/.test(icon)) return `<img src="${esc(icon)}" alt="" width="16" height="16">`;
-  if (/^[a-z0-9_-]{3,}$/i.test(icon)) return '⚠️'; // nombre simbólico desconocido
+  if (/^[a-z0-9_-]{3,}$/i.test(icon)) return '⚠️';
   return esc(icon);
 }
-const withoutLabel = (label) => (/^sin\b/i.test(label) ? label : `Sin ${label.charAt(0).toLowerCase()}${label.slice(1)}`);
+const withoutLabel = (label) => t('withoutPrefix')(label);
 
 // ---------------------------------------------------------------------------
-// Estados de pantalla
+// Screen states
 function renderState({ icon, title, text, actions = '' }) {
   el.content.setAttribute('aria-busy', 'false');
   el.content.innerHTML = `<section class="state" role="alert"><div class="state__icon" aria-hidden="true">${icon}</div><h2>${esc(title)}</h2><p>${esc(text)}</p>${actions}</section>`;
@@ -113,22 +282,24 @@ function renderState({ icon, title, text, actions = '' }) {
 function renderSkeleton() {
   el.content.setAttribute('aria-busy', 'true');
   const card = '<div class="card card--skeleton"><div class="skeleton card__photo"></div><div class="card__body"><span class="skeleton skeleton--title"></span><span class="skeleton skeleton--text"></span><span class="skeleton skeleton--text" style="width:60%"></span></div></div>';
-  el.content.innerHTML = `<div class="menu-list" aria-hidden="true">${card.repeat(3)}</div><span class="sr-only">Cargando la carta…</span>`;
+  el.content.innerHTML = `<div class="menu-list" aria-hidden="true">${card.repeat(3)}</div><span class="sr-only">${esc(t('loadingMenu'))}</span>`;
 }
 function renderNetworkError(retry, err) {
+  state.screenState = 'network';
   const offline = err?.code === 'NETWORK';
   renderState({
     icon: offline ? '📶' : '🍽️',
-    title: offline ? 'Sin conexión' : 'No pudimos cargar la carta',
-    text: offline ? 'Revisa tu conexión a internet e inténtalo de nuevo.' : 'Ocurrió un problema temporal. Vuelve a intentarlo en unos segundos.',
-    actions: '<button class="btn btn--primary" type="button" data-retry>Reintentar</button>',
+    title: offline ? t('offlineTitle') : t('loadErrTitle'),
+    text: offline ? t('offlineText') : t('loadErrText'),
+    actions: `<button class="btn btn--primary" type="button" data-retry>${esc(t('retry'))}</button>`,
   });
   el.content.querySelector('[data-retry]').addEventListener('click', retry, { once: true });
 }
 
 // ---------------------------------------------------------------------------
-// Carga inicial
+// Initial load
 async function init() {
+  applyLanguage(currentLang, { rerender: false });
   state.token = readToken();
   try { state.excluded = new Set(JSON.parse(store.get('platter.exclude') || '[]')); } catch { state.excluded = new Set(); }
 
@@ -136,24 +307,33 @@ async function init() {
     setHeader(null);
     return renderInvalidQr();
   }
-  loadAllergens(); // en paralelo; no bloquea la carta
+  loadAllergens();
   await loadTable();
 }
 
 function setHeader(restaurantName, tableLabel) {
   el.restaurantName.textContent = restaurantName || 'Platter';
   el.tableLabel.textContent = tableLabel || '';
-  document.title = restaurantName ? `${restaurantName} · Carta` : 'Carta digital · Platter';
+  document.title = restaurantName ? t('pageTitleRest')(restaurantName) : t('pageTitleDefault');
+}
+
+function renderInactiveNotice() {
+  if (state.table && state.table.active === false) {
+    el.notice.innerHTML = `<div class="notice"><span aria-hidden="true">ℹ️</span><div><strong>${esc(t('inactiveTableTitle'))}</strong> ${esc(t('inactiveTableText'))}</div></div>`;
+  } else {
+    el.notice.innerHTML = '';
+  }
 }
 
 function renderInvalidQr() {
+  state.screenState = 'invalidQr';
   el.filterBtn.hidden = true;
   el.nav.hidden = true;
   renderState({
     icon: '🔍',
-    title: 'Código QR no válido',
-    text: 'No encontramos esta mesa. Vuelve a escanear el código de tu mesa o pide ayuda al personal del restaurante.',
-    actions: '<a class="btn btn--ghost" href="/m/demo">Ver una carta de demostración</a>',
+    title: t('invalidQrTitle'),
+    text: t('invalidQrText'),
+    actions: `<a class="btn btn--ghost" href="/m/demo">${esc(t('viewDemoMenu'))}</a>`,
   });
 }
 
@@ -169,15 +349,12 @@ async function loadTable() {
     return renderNetworkError(loadTable, err);
   }
   setHeader(state.restaurant.name, state.table?.label);
-  // Escaneo de QR: una vez por sesión y mesa.
   const scanKey = `platter.scan.${state.token}`;
   if (!store.get(scanKey)) {
     store.set(scanKey, '1');
     track('QR_SCAN', { tableToken: state.token });
   }
-  if (state.table && state.table.active === false) {
-    el.notice.innerHTML = `<div class="notice"><span aria-hidden="true">ℹ️</span><div><strong>Esta mesa no está activa.</strong> Igual puedes ver la carta general del restaurante; consulta con el personal para hacer tu pedido.</div></div>`;
-  }
+  renderInactiveNotice();
   el.filterBtn.hidden = false;
   await loadMenu();
 }
@@ -186,11 +363,15 @@ async function loadAllergens() {
   try {
     state.allergens = (await api('/allergens')) || [];
   } catch {
-    state.allergens = Object.keys(FALLBACK_LABEL).map((code) => ({ code, label: FALLBACK_LABEL[code], icon: FALLBACK_ICON[code] }));
+    state.allergens = Object.keys(FALLBACK_ICON).map((code) => ({
+      code,
+      label: ALLERGEN_LABELS[DEFAULT_LANG][code] || code,
+      icon: FALLBACK_ICON[code],
+    }));
   }
   state.allergenMap = new Map(state.allergens.map((a) => [a.code, a]));
   renderToggles();
-  if (state.menu) renderMenu(); // refresca etiquetas/iconos
+  if (state.menu) renderMenu();
 }
 
 async function loadMenu() {
@@ -207,7 +388,7 @@ async function loadMenu() {
 }
 
 // ---------------------------------------------------------------------------
-// Carta
+// Menu rendering
 function dishCard(d) {
   const soldOut = d.available === false;
   const allergens = (d.allergens || []).map(allergenInfo);
@@ -215,18 +396,18 @@ function dishCard(d) {
     ? `<img class="card__photo" src="${esc(d.photoUrl)}" alt="" loading="lazy" decoding="async" width="148" height="148">`
     : `<div class="card__photo card__photo--empty" aria-hidden="true">🍽️</div>`;
   const badges = [
-    soldOut ? '<span class="badge badge--soldout">Agotado por hoy</span>' : '',
-    d.vegan ? '<span class="badge">🌱 Vegano</span>' : d.vegetarian ? '<span class="badge">🥗 Vegetariano</span>' : '',
+    soldOut ? `<span class="badge badge--soldout">${esc(t('soldOut'))}</span>` : '',
+    d.vegan ? `<span class="badge">${esc(t('vegan'))}</span>` : d.vegetarian ? `<span class="badge">${esc(t('vegetarian'))}</span>` : '',
   ].join('');
   const allergenIcons = allergens.length
-    ? `<span class="allergen-icons" role="img" aria-label="Contiene: ${esc(allergens.map((a) => a.label).join(', '))}">${allergens.map((a) => `<span title="${esc(a.label)}">${iconHtml(a.icon, a.label)}</span>`).join('')}</span>`
+    ? `<span class="allergen-icons" role="img" aria-label="${esc(t('containsAria')(allergens.map((a) => a.label).join(', ')))}">${allergens.map((a) => `<span title="${esc(a.label)}">${iconHtml(a.icon)}</span>`).join('')}</span>`
     : '';
   const hasModel = !!d.model?.glbUrl;
   const action = hasModel
-    ? `<button class="btn btn--primary" type="button" data-ar="${esc(d.id)}" ${soldOut ? 'disabled aria-disabled="true"' : ''} aria-label="Ver ${esc(d.name)} en mi mesa con realidad aumentada">
+    ? `<button class="btn btn--primary" type="button" data-ar="${esc(d.id)}" ${soldOut ? 'disabled aria-disabled="true"' : ''} aria-label="${esc(t('viewOnTableAria')(d.name))}">
          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zm0 0v9m0 0l8-4.5M12 12l-8-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-         Ver en mi mesa</button>`
-    : `<button class="btn btn--ghost" type="button" data-detail="${esc(d.id)}">Ver detalle</button>`;
+         ${esc(t('viewOnTable'))}</button>`
+    : `<button class="btn btn--ghost" type="button" data-detail="${esc(d.id)}">${esc(t('viewDetail'))}</button>`;
   return `<article class="card${soldOut ? ' card--soldout' : ''}" aria-labelledby="dish-${esc(d.id)}">
     ${photo}
     <div class="card__body">
@@ -244,6 +425,7 @@ function dishCard(d) {
 const slug = (s, i) => `cat-${i}-${String(s).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-')}`;
 
 function renderMenu() {
+  state.screenState = 'menu';
   const cats = (state.menu?.categories || []).filter((c) => c.dishes?.length);
   el.content.setAttribute('aria-busy', 'false');
   renderActiveFilters();
@@ -252,13 +434,13 @@ function renderMenu() {
     if (state.excluded.size) {
       renderState({
         icon: '🥢',
-        title: 'No hay platos con esos filtros',
-        text: 'Ningún plato cumple todos los filtros de alérgenos elegidos. Prueba quitando alguno.',
-        actions: '<button class="btn btn--primary" type="button" data-clear>Quitar filtros</button>',
+        title: t('noFilterMatchesTitle'),
+        text: t('noFilterMatchesText'),
+        actions: `<button class="btn btn--primary" type="button" data-clear>${esc(t('clearFilters'))}</button>`,
       });
       el.content.querySelector('[data-clear]').addEventListener('click', () => setExcluded([]));
     } else {
-      renderState({ icon: '📋', title: 'La carta aún está vacía', text: 'Este restaurante todavía no ha publicado platos. Consulta con el personal.' });
+      renderState({ icon: '📋', title: t('emptyMenuTitle'), text: t('emptyMenuText') });
     }
     return;
   }
@@ -277,8 +459,6 @@ let catObserver;
 function observeCategories() {
   catObserver?.disconnect();
   const chips = [...el.nav.querySelectorAll('.chip')];
-  // Centra el chip activo desplazando SOLO la barra de categorías. (scrollIntoView también movía la página
-  // y, en celulares, peleaba con el gesto del usuario en cada cambio de categoría: parecía que no hacía scroll).
   const revealChip = (c) => {
     const nav = el.nav;
     const offset = c.getBoundingClientRect().left - nav.getBoundingClientRect().left;
@@ -311,25 +491,28 @@ function findDish(id) {
 }
 
 // ---------------------------------------------------------------------------
-// Filtro de alérgenos (US15)
+// Allergen filter (US15)
 function renderToggles() {
   el.toggles.innerHTML = state.allergens
-    .map((a) => `<label class="toggle"><input type="checkbox" name="exclude" value="${esc(a.code)}" ${state.excluded.has(a.code) ? 'checked' : ''}>
-      <span aria-hidden="true">${iconHtml(a.icon || FALLBACK_ICON[a.code] || '⚠️', a.label)}</span><span>${esc(withoutLabel(a.label))}</span></label>`)
+    .map((a) => {
+      const info = allergenInfo(a.code);
+      return `<label class="toggle"><input type="checkbox" name="exclude" value="${esc(a.code)}" ${state.excluded.has(a.code) ? 'checked' : ''}>
+      <span aria-hidden="true">${iconHtml(info.icon)}</span><span>${esc(withoutLabel(info.label))}</span></label>`;
+    })
     .join('');
 }
 function updateFilterUi() {
   const n = state.excluded.size;
   el.filterCount.hidden = !n;
   el.filterCount.textContent = n ? String(n) : '';
-  el.filterBtn.setAttribute('aria-label', n ? `Filtrar alérgenos (${n} activos)` : 'Filtrar alérgenos');
+  el.filterBtn.setAttribute('aria-label', t('filterBtnAria')(n));
 }
 function renderActiveFilters() {
   if (!state.excluded.size) { el.activeFilters.innerHTML = ''; return; }
-  el.activeFilters.innerHTML = `<div class="active-filters"><span class="label">Ocultando platos con:</span>${[...state.excluded]
+  el.activeFilters.innerHTML = `<div class="active-filters"><span class="label">${esc(t('hidingWith'))}</span>${[...state.excluded]
     .map((code) => {
       const a = allergenInfo(code);
-      return `<button type="button" class="chip chip--filter" data-remove="${esc(code)}" aria-label="Quitar filtro ${esc(withoutLabel(a.label))}">${iconHtml(a.icon, a.label)} ${esc(a.label)} <span aria-hidden="true">✕</span></button>`;
+      return `<button type="button" class="chip chip--filter" data-remove="${esc(code)}" aria-label="${esc(t('removeFilterAria')(withoutLabel(a.label)))}">${iconHtml(a.icon)} ${esc(a.label)} <span aria-hidden="true">✕</span></button>`;
     })
     .join('')}</div>`;
 }
@@ -360,15 +543,17 @@ el.activeFilters.addEventListener('click', (e) => {
 });
 
 // ---------------------------------------------------------------------------
-// Hojas (dialog) con soporte del botón "atrás"
+// Dialog sheets with browser back-button & aria-expanded support
 function openSheet(dlg) {
   if (dlg.open) return;
   dlg.showModal();
+  if (dlg === el.filterSheet) el.filterBtn.setAttribute('aria-expanded', 'true');
   try { history.pushState({ sheet: dlg.id }, ''); } catch { /* ignore */ }
 }
 function closeSheet(dlg, fromPop = false) {
   if (!dlg.open) return;
   dlg.close();
+  if (dlg === el.filterSheet) el.filterBtn.setAttribute('aria-expanded', 'false');
   if (!fromPop && history.state?.sheet === dlg.id) history.back();
 }
 window.addEventListener('popstate', () => {
@@ -380,13 +565,17 @@ for (const dlg of [el.dishSheet, el.filterSheet]) {
   });
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); closeSheet(dlg); });
 }
+el.filterSheet.addEventListener('close', () => {
+  el.filterBtn.setAttribute('aria-expanded', 'false');
+});
 el.dishSheet.addEventListener('close', () => {
   endArSession();
+  state.openDishId = null;
   el.dishPanel.innerHTML = '';
 });
 
 // ---------------------------------------------------------------------------
-// Detalle del plato + AR (US14, US16, US17)
+// Dish detail + AR (US14, US16, US17)
 let mvPromise;
 function loadModelViewer() {
   mvPromise ??= import(MODEL_VIEWER_URL).catch((e) => { mvPromise = null; throw e; });
@@ -403,9 +592,9 @@ function formatDims(dim) {
   const cm = (m) => Math.round(m * 100);
   const w = dim.widthM, dpt = dim.depthM;
   if (w && dpt && Math.abs(w - dpt) / Math.max(w, dpt) < 0.1) {
-    return `Diámetro aprox. ${cm(Math.max(w, dpt))} cm · alto ${cm(dim.heightM)} cm`;
+    return t('dimsRound')(cm(Math.max(w, dpt)), cm(dim.heightM));
   }
-  return `Aprox. ${cm(w)} × ${cm(dpt)} cm · alto ${cm(dim.heightM)} cm`;
+  return t('dimsRect')(cm(w), cm(dpt), cm(dim.heightM));
 }
 
 const ar = { dishId: null, startedAt: 0, active: false, launchLogged: false, pendingTap: 0 };
@@ -424,7 +613,6 @@ function endArSession() {
   track('AR_SESSION_END', { dishId: ar.dishId, durationSeconds });
   ar.launchLogged = false;
 }
-// Scene Viewer (Android) y Quick Look (iOS) abren otra app: la página queda oculta mientras dura la sesión.
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden' && ar.pendingTap && Date.now() - ar.pendingTap < 8000 && !ar.active) {
     startArSession(ar.dishId);
@@ -445,26 +633,26 @@ function detailHtml(d) {
   const viewer = model?.glbUrl
     ? `<div class="viewer">
         <model-viewer id="mv" src="${esc(model.glbUrl)}" ${d.photoUrl ? `poster="${esc(d.photoUrl)}"` : ''}
-          alt="Modelo 3D de ${esc(d.name)} a escala real"
+          alt="${esc(t('modelAlt')(d.name))}"
           ${soldOut ? '' : 'ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor"'}
           camera-controls touch-action="pan-y" shadow-intensity="1" shadow-softness="0.8" exposure="1"
           camera-orbit="0deg 60deg auto" interaction-prompt="auto" loading="eager" reveal="auto">
           ${soldOut ? '' : `<button slot="ar-button" class="btn btn--primary btn--ar mv-ar-btn" type="button">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zm0 0v9m0 0l8-4.5M12 12l-8-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-            Ver en mi mesa (Realidad Aumentada)</button>`}
+            ${esc(t('arBtnFull'))}</button>`}
         </model-viewer>
       </div>
-      <p class="ar-hint" id="arHint">${soldOut ? '<span aria-hidden="true">⛔</span><span>Agotado por hoy: la Realidad Aumentada no está disponible para este plato.</span>' : '<span aria-hidden="true">📐</span><span>Escala real 1:1. Apunta la cámara a tu mesa y muévela despacio hasta que aparezca el plato.</span>'}</p>`
+      <p class="ar-hint" id="arHint" aria-live="polite">${soldOut ? `<span aria-hidden="true">⛔</span><span>${esc(t('arHintSoldOut'))}</span>` : `<span aria-hidden="true">📐</span><span>${esc(t('arHintReady'))}</span>`}</p>`
     : d.photoUrl
-      ? `<img class="viewer__photo" src="${esc(d.photoUrl)}" alt="Foto de ${esc(d.name)}">`
+      ? `<img class="viewer__photo" src="${esc(d.photoUrl)}" alt="${esc(t('photoAlt')(d.name))}">`
       : '';
   const kcal = d.calories && (d.calories.min || d.calories.max)
-    ? `${d.calories.min ?? '?'}–${d.calories.max ?? '?'} kcal <span class="muted">(estimación orientativa)</span>`
+    ? `${d.calories.min ?? '?'}–${d.calories.max ?? '?'} kcal <span class="muted">${esc(t('caloriesEstimate'))}</span>`
     : '';
   return `
     <div class="sheet__head">
       <span class="dims">${dims ? `<span aria-hidden="true">📏</span>${esc(dims)}` : ''}</span>
-      <button class="icon-btn" type="button" data-close aria-label="Cerrar detalle">
+      <button class="icon-btn" type="button" data-close aria-label="${esc(t('closeDetailAria'))}">
         <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </div>
@@ -474,27 +662,28 @@ function detailHtml(d) {
       <span class="detail__price">${money(d.priceSoles)}</span>
     </div>
     <div class="card__meta" style="margin-top:.4rem">
-      ${soldOut ? '<span class="badge badge--soldout">Agotado por hoy</span>' : ''}
-      ${d.vegan ? '<span class="badge">🌱 Vegano</span>' : ''}
-      ${d.vegetarian && !d.vegan ? '<span class="badge">🥗 Vegetariano</span>' : ''}
+      ${soldOut ? `<span class="badge badge--soldout">${esc(t('soldOut'))}</span>` : ''}
+      ${d.vegan ? `<span class="badge">${esc(t('vegan'))}</span>` : ''}
+      ${d.vegetarian && !d.vegan ? `<span class="badge">${esc(t('vegetarian'))}</span>` : ''}
     </div>
     ${d.description ? `<div class="detail__section"><p>${esc(d.description)}</p></div>` : ''}
     <div class="detail__section">
-      <h3>Alérgenos</h3>
+      <h3>${esc(t('allergensHeading'))}</h3>
       <div class="allergen-chips">${allergens.length
-        ? allergens.map((a) => `<span class="allergen-chip">${iconHtml(a.icon, a.label)} ${esc(a.label)}</span>`).join('')
-        : d.allergenFree ? '<span class="allergen-chip allergen-chip--none">✓ Sin alérgenos declarados</span>' : '<span class="muted">Consulta con el personal.</span>'}</div>
+        ? allergens.map((a) => `<span class="allergen-chip">${iconHtml(a.icon)} ${esc(a.label)}</span>`).join('')
+        : d.allergenFree ? `<span class="allergen-chip allergen-chip--none">${esc(t('noDeclaredAllergens'))}</span>` : `<span class="muted">${esc(t('askStaff'))}</span>`}</div>
     </div>
-    ${d.kitchenNotes ? `<div class="detail__section"><h3>Contaminación cruzada y notas de cocina</h3><p class="kitchen-note">${esc(d.kitchenNotes)}</p></div>` : ''}
-    ${d.ingredients?.length ? `<div class="detail__section"><h3>Ingredientes</h3><ul class="ingredients">${d.ingredients.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>` : ''}
-    ${kcal ? `<div class="detail__section"><h3>Calorías</h3><p>${kcal}</p></div>` : ''}
-    <p class="fineprint">El modelo 3D es una representación referencial del plato a tamaño real.</p>`;
+    ${d.kitchenNotes ? `<div class="detail__section"><h3>${esc(t('kitchenNotesHeading'))}</h3><p class="kitchen-note">${esc(d.kitchenNotes)}</p></div>` : ''}
+    ${d.ingredients?.length ? `<div class="detail__section"><h3>${esc(t('ingredientsHeading'))}</h3><ul class="ingredients">${d.ingredients.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>` : ''}
+    ${kcal ? `<div class="detail__section"><h3>${esc(t('caloriesHeading'))}</h3><p>${kcal}</p></div>` : ''}
+    <p class="fineprint">${esc(t('modelRefFineprint'))}</p>`;
 }
 
 async function openDish(id, { autoAr = false } = {}) {
   const d = findDish(id);
   if (!d) return;
   const tapAt = Date.now();
+  state.openDishId = d.id;
   el.dishPanel.innerHTML = detailHtml(d);
   openSheet(el.dishSheet);
   track('DISH_VIEW', { dishId: d.id });
@@ -506,7 +695,7 @@ async function openDish(id, { autoAr = false } = {}) {
   try {
     await loadModelViewer();
   } catch {
-    $('#arHint').innerHTML = '<span aria-hidden="true">⚠️</span><span>No se pudo cargar el visor 3D. Revisa tu conexión.</span>';
+    $('#arHint').innerHTML = `<span aria-hidden="true">⚠️</span><span>${esc(t('arViewerErr'))}</span>`;
     return;
   }
   await customElements.whenDefined('model-viewer');
@@ -521,7 +710,7 @@ async function openDish(id, { autoAr = false } = {}) {
     else if (s === 'failed') { endArSession(); showNoAr(hint); }
   });
   mv.addEventListener('error', () => {
-    if (hint) hint.innerHTML = '<span aria-hidden="true">⚠️</span><span>No se pudo cargar el modelo 3D de este plato.</span>';
+    if (hint) hint.innerHTML = `<span aria-hidden="true">⚠️</span><span>${esc(t('arModelErr'))}</span>`;
   });
 
   const checkSupport = () => {
@@ -530,11 +719,9 @@ async function openDish(id, { autoAr = false } = {}) {
       showNoAr(hint);
       return;
     }
-    // Toque 1 ("Ver en mi mesa") cuenta como gesto del usuario por unos segundos:
-    // intentamos abrir la RA directamente; si el navegador lo bloquea, queda el botón grande (toque 2).
     if (autoAr && Date.now() - tapAt < AUTO_AR_WINDOW_MS) {
       ar.pendingTap = Date.now();
-      try { const p = mv.activateAR(); p?.catch?.(() => {}); } catch { /* requiere otro toque */ }
+      try { const p = mv.activateAR(); p?.catch?.(() => {}); } catch { /* requires another tap */ }
     }
   };
   if (mv.loaded) checkSupport();
@@ -544,7 +731,7 @@ async function openDish(id, { autoAr = false } = {}) {
 function showNoAr(hint) {
   if (!hint) return;
   hint.classList.add('ar-unsupported');
-  hint.innerHTML = '<span aria-hidden="true">🔄</span><span>Tu dispositivo no soporta AR: gira y acerca el plato en 3D.</span>';
+  hint.innerHTML = `<span aria-hidden="true">🔄</span><span>${esc(t('arUnsupported'))}</span>`;
 }
 
 el.content.addEventListener('click', (e) => {
@@ -552,6 +739,43 @@ el.content.addEventListener('click', (e) => {
   if (arBtn && !arBtn.disabled) return openDish(arBtn.dataset.ar, { autoAr: true });
   const det = e.target.closest('[data-detail]');
   if (det) openDish(det.dataset.detail);
+});
+
+// ---------------------------------------------------------------------------
+// Language Switcher
+function applyLanguage(lang, { rerender = true } = {}) {
+  currentLang = lang === 'es_419' ? 'es_419' : 'en_US';
+  langStore.set(currentLang);
+  document.documentElement.lang = t('htmlLang');
+  document.title = state.restaurant?.name ? t('pageTitleRest')(state.restaurant.name) : t('pageTitleDefault');
+  $('meta[name="description"]')?.setAttribute('content', t('metaDesc'));
+
+  document.querySelectorAll('[data-i18n]').forEach((node) => {
+    const val = t(node.dataset.i18n);
+    if (typeof val === 'string') node.textContent = val;
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach((node) => {
+    const val = t(node.dataset.i18nAria);
+    if (typeof val === 'string') node.setAttribute('aria-label', val);
+  });
+  document.querySelectorAll('[data-lang]').forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.lang === currentLang));
+  });
+
+  if (!rerender) return;
+  updateFilterUi();
+  renderToggles();
+  renderInactiveNotice();
+  if (state.screenState === 'invalidQr') renderInvalidQr();
+  else if (state.menu) renderMenu();
+  if (el.dishSheet.open && state.openDishId) {
+    const d = findDish(state.openDishId);
+    if (d) el.dishPanel.innerHTML = detailHtml(d);
+  }
+}
+
+document.querySelectorAll('[data-lang]').forEach((btn) => {
+  btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
 });
 
 init();

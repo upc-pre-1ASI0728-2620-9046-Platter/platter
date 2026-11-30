@@ -29,13 +29,11 @@
   <main id="main" class="legal" tabindex="-1">
     <div class="container container--narrow">
       <h1>Política de privacidad</h1>
-      <p class="legal__updated muted">Última actualización: <span class="todo">[fecha de publicación]</span></p>
-      <!-- BORRADOR: completa los datos marcados y hazlo revisar por un abogado antes de quitar este aviso. -->
-      <p class="draft-note"><strong>Borrador.</strong> Este documento está en revisión legal y se publicará en su versión final antes del lanzamiento comercial.</p>
+      <p class="legal__updated muted">Última actualización: Abril de 2026</p>
 
       <h2>1. Quién es responsable de tus datos</h2>
-      <p>El responsable del tratamiento es <span class="todo">[razón social]</span>, con RUC <span class="todo">[número]</span> y domicilio en <span class="todo">[dirección, distrito, Lima]</span> (en adelante, “Platter”). Para cualquier consulta sobre tus datos escríbenos a <span class="todo">[correo de privacidad]</span>.</p>
-      <p>Tratamos los datos personales conforme a la Ley N.° 29733, Ley de Protección de Datos Personales, y su Reglamento. Los bancos de datos están inscritos ante la Autoridad Nacional de Protección de Datos Personales con el código <span class="todo">[código de inscripción]</span>.</p>
+      <p>El responsable del tratamiento es <strong>Platter — Proyecto Académico de Arquitectura de Software</strong>, desarrollado en la <strong>Universidad Peruana de Ciencias Aplicadas (UPC)</strong>, Lima, Perú (en adelante, “Platter”). Para cualquier consulta sobre tus datos personales escríbenos a <a href="mailto:hola@platter.pe">hola@platter.pe</a>.</p>
+      <p>Tratamos los datos personales conforme a la <strong>Ley N.° 29733, Ley de Protección de Datos Personales</strong>, y su Reglamento (D.S. N.° 003-2013-JUS). En el marco de esta fase piloto académica, la recopilación se limita al mínimo estrictamente necesario; la inscripción formal de bancos de datos ante la Autoridad Nacional de Protección de Datos Personales se gestionará previo a cualquier operación comercial.</p>
 
       <h2>2. Qué datos tratamos y para qué</h2>
       <div class="table-wrap">
@@ -43,9 +41,9 @@
           <thead><tr><th scope="col">Quién</th><th scope="col">Datos</th><th scope="col">Para qué</th></tr></thead>
           <tbody>
             <tr><td>Personas que solicitan el piloto</td><td>Nombre, nombre del restaurante, correo, celular y número de mesas.</td><td>Contactarte, darte acceso al piloto y acompañarte en la configuración.</td></tr>
-            <tr><td>Dueños y usuarios del panel</td><td>Nombre, correo, contraseña (guardada cifrada, nunca en texto plano), nombre y dirección del restaurante.</td><td>Crear y mantener tu cuenta, prestar el servicio y darte soporte.</td></tr>
+            <tr><td>Dueños y usuarios del panel</td><td>Nombre, correo, contraseña (guardada cifrada con hash seguro, nunca en texto plano), nombre y dirección del restaurante.</td><td>Crear y mantener tu cuenta, prestar el servicio y darte soporte.</td></tr>
             <tr><td>Contenido del restaurante</td><td>Fotos y fichas de platos, mesas y códigos QR.</td><td>Publicar tu carta digital. Las fotos de platos no son datos personales; evita subir fotos donde aparezcan personas.</td></tr>
-            <tr><td>Comensales que ven la carta</td><td>Ningún dato personal: no se registran ni inician sesión. Contamos de forma anónima escaneos de QR, vistas de platos y uso de la Realidad Aumentada, por mesa y por plato.</td><td>Mostrar al restaurante las estadísticas de su carta. Los filtros de alérgenos que elige el comensal se guardan solo en su propio navegador.</td></tr>
+            <tr><td>Comensales que ven la carta</td><td>Ningún dato personal: no se registran ni inician sesión. Contamos de forma anónima escaneos de QR, vistas de platos y uso de la Realidad Aumentada, por mesa y por plato.</td><td>Mostrar al restaurante las estadísticas agregadas de su carta. Los filtros de alérgenos y la preferencia de idioma que elige el comensal se guardan solo en su propio navegador.</td></tr>
           </tbody>
         </table>
       </div>
@@ -53,39 +51,47 @@
 
       <h2>3. Base legal</h2>
       <ul>
-        <li><strong>Tu consentimiento</strong>, cuando envías el formulario del piloto. Puedes revocarlo cuando quieras.</li>
-        <li><strong>La relación contractual</strong>, cuando creas una cuenta y usas Platter: sin esos datos no podemos prestarte el servicio.</li>
+        <li><strong>Tu consentimiento libre, previo, expreso e informado</strong>, cuando envías el formulario del piloto. Puedes revocarlo cuando quieras.</li>
+        <li><strong>La relación contractual o de participación en el piloto</strong>, cuando creas una cuenta y usas Platter: sin esos datos no podemos prestarte el servicio.</li>
       </ul>
 
       <h2>4. Con quién compartimos datos</h2>
-      <p>Solo con proveedores que nos ayudan a operar Platter y que tratan los datos por encargo nuestro:</p>
+      <p>Solo con proveedores tecnológicos que nos ayudan a operar Platter y que tratan los datos por encargo nuestro:</p>
       <ul>
         <li><strong>Render</strong> (alojamiento de la web y del servidor) y <strong>Supabase</strong> (base de datos y almacenamiento de fotos), con servidores en Estados Unidos.</li>
         <li><strong>Google</strong>: cuando usas la sugerencia de ficha con IA, la foto del plato se envía a Google Gemini para analizarla. La web también carga tipografías de Google Fonts, por lo que Google recibe la dirección IP del navegador.</li>
       </ul>
-      <p>Como estos servidores están fuera del Perú, hay una <strong>transferencia internacional</strong> de datos, que realizamos con proveedores que ofrecen garantías adecuadas de seguridad. También podríamos entregar datos a una autoridad cuando la ley lo exija.</p>
+      <p>Como estos servidores están fuera del Perú, existe un flujo transfronterizo de datos que realizamos con proveedores que ofrecen garantías adecuadas de seguridad. También podríamos entregar datos a una autoridad competente cuando la ley peruana lo exija.</p>
 
       <h2>5. Cuánto tiempo guardamos los datos</h2>
       <ul>
-        <li>Solicitudes de piloto: hasta <span class="todo">12 meses</span> desde el último contacto, si no se convierten en cliente.</li>
-        <li>Cuentas: mientras la cuenta esté activa y, luego, el tiempo que exijan las obligaciones legales y tributarias.</li>
-        <li>Estadísticas anónimas de la carta: hasta <span class="todo">24 meses</span>.</li>
+        <li>Solicitudes de piloto: hasta 12 meses desde el último contacto, si no continúan hacia una cuenta activa.</li>
+        <li>Cuentas de restaurantes: mientras la cuenta esté activa y, luego de su cierre, durante el plazo estrictamente exigido por obligaciones legales y tributarias aplicables.</li>
+        <li>Estadísticas anónimas y agregadas de la carta: hasta 24 meses.</li>
       </ul>
 
-      <h2>6. Tus derechos</h2>
-      <p>Puedes ejercer tus derechos de <strong>información, acceso, rectificación, cancelación y oposición</strong>, y revocar tu consentimiento, escribiendo a <span class="todo">[correo de privacidad]</span> con tu nombre, el derecho que quieres ejercer y una copia de tu documento de identidad. Responderemos en los plazos que fija la normativa. Si no estás conforme con la respuesta, puedes acudir a la Autoridad Nacional de Protección de Datos Personales.</p>
+      <h2>6. Tus derechos (ARCO)</h2>
+      <p>Puedes ejercer tus derechos de <strong>acceso, rectificación, cancelación y oposición (ARCO)</strong>, así como revocar tu consentimiento, escribiendo a <a href="mailto:hola@platter.pe">hola@platter.pe</a> indicando tu nombre, el derecho que deseas ejercer y una copia de tu documento de identidad. Responderemos dentro de los plazos que fija la Ley N.° 29733. Si no estás conforme con la respuesta, puedes acudir a la Autoridad Nacional de Protección de Datos Personales.</p>
 
       <h2>7. Seguridad</h2>
-      <p>Usamos conexiones cifradas (HTTPS), contraseñas guardadas con hash, acceso restringido a los datos y separación de la información de cada restaurante. Ningún sistema es infalible: si detectamos un incidente que afecte tus datos, te lo comunicaremos.</p>
+      <p>Usamos conexiones cifradas (HTTPS), contraseñas protegidas con hash seguro, control de acceso autenticado y separación lógica de la información de cada restaurante. Ningún sistema es infalible: si detectamos un incidente que afecte tus datos, te lo comunicaremos oportunamente.</p>
 
       <h2>8. Cookies y almacenamiento en el navegador</h2>
-      <p>No usamos cookies de publicidad ni de analítica de terceros. La carta del comensal guarda en su navegador los filtros de alérgenos de la sesión, y el panel del restaurante guarda tu sesión iniciada en tu dispositivo.</p>
+      <p>No usamos cookies de publicidad ni de analítica de terceros. La carta del comensal guarda localmente en su navegador los filtros de alérgenos de la sesión y su preferencia de idioma, y el panel del restaurante guarda la sesión iniciada en tu dispositivo.</p>
 
       <h2>9. Menores de edad</h2>
-      <p>El panel de Platter está dirigido a negocios. No recopilamos a sabiendas datos de menores de 14 años.</p>
+      <p>El panel de Platter está dirigido a representantes de negocios gastronómicos. No recopilamos a sabiendas datos personales de menores de 14 años.</p>
 
-      <h2>10. Cambios</h2>
-      <p>Si cambiamos esta política, publicaremos la nueva versión aquí con su fecha y, si el cambio es relevante, te avisaremos por correo.</p>
+      <h2>10. Alineamiento ético y gobierno de datos</h2>
+      <p>El tratamiento de la información en Platter sigue los estándares del <strong>ACM/IEEE Software Engineering Code of Ethics and Professional Practice</strong> y del <strong>Código de Ética del Colegio de Ingenieros del Perú (CIP)</strong>:</p>
+      <ul>
+        <li><strong>Privacidad desde el diseño:</strong> los comensales acceden a la carta y a la Realidad Aumentada sin cuentas, sin rastreo entre sitios y sin recopilación de datos personales identificables.</li>
+        <li><strong>Minimización y confidencialidad:</strong> recopilamos únicamente los datos necesarios para operar el servicio y protegemos la confidencialidad de la información de cada restaurante.</li>
+        <li><strong>Transparencia en IA:</strong> informamos claramente cuándo una foto de plato se procesa mediante inteligencia artificial y mantenemos al usuario humano en control antes de publicar cualquier dato.</li>
+      </ul>
+
+      <h2>11. Cambios a esta política</h2>
+      <p>Si actualizamos esta política, publicaremos la nueva versión en esta página con su fecha de actualización y, si el cambio es relevante, te avisaremos por correo electrónico.</p>
     </div>
   </main>
 
